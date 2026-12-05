@@ -5,7 +5,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    # Astro adds the rest of the policy, including script hashes.
+    # For "/" Netlify sends the policy Astro generates instead; keep astro.config.mjs in step.
     Content-Security-Policy = "frame-ancestors 'none'; base-uri 'none'"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"

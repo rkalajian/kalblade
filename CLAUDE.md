@@ -39,7 +39,7 @@ Mutations are pure functions returning `{ ok, inventory }` or `{ ok: false, erro
 - Only private repositories: the list filters them and every read and write re-checks.
 - The GitHub token stays in an AES-256-GCM sealed, HttpOnly cookie. Cookie names and sealing format are shared with existing sessions.
 - Non-GET requests need a same-origin `Origin` header (Astro's own `checkOrigin` is off). New state-changing routes go below that check.
-- Astro generates the policy with script hashes (`security.csp`); `netlify.toml` adds only `frame-ancestors` and `base-uri`. No inline `style` attributes, no external style or font origins (fonts are self-hosted, and `assetsInlineLimit` is 0 to avoid `data:` URLs).
+- Astro generates the policy with script hashes (`security.csp`); For `/` Netlify serves that policy instead of the one in `netlify.toml`, so page directives belong in `astro.config.mjs`. No inline `style` attributes, no external style or font origins (fonts are self-hosted, and `assetsInlineLimit` is 0 to avoid `data:` URLs).
 - CSV cells go through `cell()` to block formula injection.
 
 ## Testing notes
