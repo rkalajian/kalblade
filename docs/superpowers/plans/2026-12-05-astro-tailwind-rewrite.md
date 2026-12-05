@@ -17,6 +17,7 @@
 - Work on branch `rewrite/astro-tailwind`. Never push to `main`; never merge.
 - Data file `beyblade-inventory.json`, shape `{ parts, tops, gear, systems }`; slots keyed by slot name; `'__na'` means built into another part; built-in system ids and slot names unchanged.
 - Schema accepts every file the old `valid()` accepts. Unknown record fields survive load, edit and save.
+- Data lives only in a private repository: `/api/repos` lists only private ones; `GET` and `PUT /api/data` check repository metadata and answer 403 `Choose a private repository. This one is public.` unless `private === true`. The `Repo` type is `{ name: string }`.
 - Env vars: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_APP_SLUG`, `SESSION_SECRET`; read at runtime, never in client bundles.
 - Cookies `bey_session`, `bey_login`; same sealing format. `localStorage` key `bey-repo`.
 - `src/domain/` imports nothing from React, Astro or Node. Browser code never imports `src/server/`.
@@ -212,6 +213,7 @@ Port order and behavior of the old `handler` exactly (login and callback, then O
   - `GET /api/me` without cookie: 401, clears `bey_session`.
   - Expired session with refresh token: refreshes and sets new cookie.
   - `repo=a/../b` and `repo=a`: 400 `Choose a repository.`
+  - `/api/repos` omits public repositories; `GET` and `PUT /api/data` on a public one give 403 and never touch the contents endpoint.
   - Read: file 404 + repo 200 gives `{data:null,sha:null}`; bad JSON gives `data:false`; empty `content` falls back to the blobs endpoint.
   - Write: GitHub 409 and 422 give 409; 403 and 404 give 403; name `ベイ 🌀` decodes intact from the sent base64.
 - [ ] **Step 2:** `npm test` — FAIL. **Step 3:** Implement. **Step 4:** `npm test && npm run check` — PASS. Commit `feat: port GitHub auth and storage API`.
@@ -224,7 +226,7 @@ Port order and behavior of the old `handler` exactly (login and callback, then O
 
 ```ts
 class ApiError extends Error { status: number }
-type Repo = { name: string; private: boolean };
+type Repo = { name: string };
 export const api: { me(): Promise<{login:string;installUrl:string}>; repos(): Promise<Repo[]>; load(repo): Promise<{data: unknown; sha: string|null}>;
   save(repo, body: {data: Inventory; sha: string|null; message: string}): Promise<{sha:string}>; logout(): Promise<void> };
 export function downloadText(filename, text, type): void;
@@ -254,7 +256,7 @@ export function useInventory(repo: string, onUnauthorized: () => void): {
 
 Theme tokens in `@theme`, from old CSS: background `#eef1f5`/`#0f1420`, panel `#fff`/`#19202f`, ink `#141b2b`/`#e8ecf4`, muted `#5a6478`/`#9aa5ba`, line `#d3d9e4`/`#2e384d`, accent `#c8321f`/`#ff6a52`, steel `#1f4e8c`/`#7fb0f0` (light/dark via `prefers-color-scheme`); display font Chakra Petch, body Source Sans 3. Use the `frontend-design` skill for refinement within these.
 
-- [ ] **Step 1:** Failing tests (api mocked): signed out shows `Sign in with GitHub` linking `/api/login`; signed in with `bey-repo` stored loads that repo and shows its tops; public repo shows `This repository is public. Anyone can see your inventory and values.`; tab switch shows parts with `Own 3, 1 spare`; a top with unknown `sys` and missing part id renders.
+- [ ] **Step 1:** Failing tests (api mocked): signed out shows `Sign in with GitHub` linking `/api/login`; signed in with `bey-repo` stored loads that repo and shows its tops; a remembered repo that is no longer listed (for example made public) is not selected; tab switch shows parts with `Own 3, 1 spare`; a top with unknown `sys` and missing part id renders.
 - [ ] **Step 2:** `npm test` — FAIL.
 - [ ] **Step 3:** Build layout and lists; port card content, empty-state and status wording. Loading skeletons while `loading`. Tabs are buttons with `aria-current`. Repository select and Reload disabled while saving.
 - [ ] **Step 4:** `npm test && npm run check` — PASS. Commit `feat: build app shell and inventory views`.

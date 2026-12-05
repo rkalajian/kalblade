@@ -82,7 +82,8 @@ Port the current behavior exactly, split into modules:
 
 ## Behavior to keep
 
-- Sign in and out; repository picker, remembered under `localStorage` key `bey-repo`; "Add or remove repositories"; Reload; public repository warning.
+- Sign in and out; repository picker, remembered under `localStorage` key `bey-repo`; "Add or remove repositories"; Reload.
+- **Changed (owner, 2026-12-05):** data is stored only in a private repository the user chooses. Only private repositories are listed, and the server refuses to read or write a public one. This replaces the old public-repository warning.
 - Summary figures; tabs for Beyblades, Parts, Stadiums, Accessories, Systems; text search and generation filter.
 - Add, edit, delete (with confirm) for each type, including typing a new part while building a Beyblade, optional and "built into another part" slots, custom systems, and all current in-use locks and quantity checks.
 - One commit per change with the same message style; rollback on failure; on conflict reload and ask the user to redo it.
