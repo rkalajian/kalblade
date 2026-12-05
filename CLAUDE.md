@@ -4,46 +4,45 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Netlify app for tracking Beyblades, parts, stadiums and accessories. Each user signs in with GitHub and picks a repository; the collection is stored there as `beyblade-inventory.json`, one commit per change. There is no database.
+A Netlify app for tracking Beyblades, parts, stadiums and accessories. Users sign in with GitHub; the collection is stored as `beyblade-inventory.json` in a private repository they choose, one commit per change. There is no database. Built with Astro, React and Tailwind 4.
 
 ## Commands
 
-There is no `package.json`, build step, linter or test suite, and no dependencies.
-
-- Syntax check: `node --check public/app.js` and `node --check netlify/functions/api.mjs`
-- Run locally with functions (needs Netlify CLI): `netlify dev`. Sign-in also needs the environment variables below and a GitHub App whose callback URL matches the local origin.
-- Deploy: `netlify deploy --prod`. Uploading only `public/` does not work, because the login function would be missing.
-
-Environment variables: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_APP_SLUG`, `SESSION_SECRET`. `README.md` covers GitHub App registration (the only repository permission is Contents read and write) and per-user setup.
+- `npm run dev` (reads secrets from `.env`; see `README.md`)
+- `npm test`; one file: `npx vitest run tests/domain/math.test.ts`; one test: add `-t "name"`
+- `npm run check` (types) and `npm run build`
+- The Content Security Policy only applies to a production build, not `astro dev`.
 
 ## Architecture
 
-Two halves: a static client (`public/`) and one function (`netlify/functions/api.mjs`) that serves all of `/api/*`.
+`src/pages/index.astro` is a prerendered shell mounting one client-only React app. `src/pages/api/[...path].ts` is the only on-demand route and hands everything to `src/server/router.ts`.
 
-### Server
+- `src/domain/`: pure TypeScript shared by browser and server (schema, built-in systems, value math, mutations, search, CSV, backup). Imports nothing from React, Astro or Node.
+- `src/server/`: sealed-cookie sessions, GitHub OAuth (state and PKCE), repository storage. Never imported by browser code.
+- `src/hooks/`: `useSession` and `useInventory`. No state or data-fetching library.
+- `src/components/`: grouped by feature; shared pieces in `ui/`, `forms/`, `layout/`.
 
-- A thin proxy to GitHub. Routing is a chain of `method pathname` comparisons in `handler`; errors are thrown as `HttpError(status, message)`, and any 401 also clears the session cookie.
-- OAuth uses state and PKCE. The GitHub token lives only in an AES-256-GCM sealed, HttpOnly cookie (key derived from `SESSION_SECRET`) and is refreshed in `session()`. The client never sees it.
-- Non-GET requests must have a same-origin `Origin` header. New state-changing routes must stay below that check.
-- Concurrency is the file's blob `sha`: a GitHub 409/422 becomes a 409, and the client reloads and asks the user to redo the change.
-- `writeData` only checks that the four collections are arrays. Per-record validation is client-side.
+### Saving
 
-### Client
+Mutations are pure functions returning `{ ok, inventory }` or `{ ok: false, error }`. `useInventory.commit` shows the result at once, PUTs the whole inventory with the file's blob `sha`, and rolls back on failure. A 409 reloads and asks the user to redo the change. One save runs at a time.
 
-- Plain script, densely written; follow the existing style. All DOM is built with the `h()` helper (no `innerHTML`).
-- State is four `Map`s in `data`: `parts`, `tops`, `gear` (stadiums and accessories, split by `kind`) and `systems` (user-defined only; built-ins are in `BUILTIN`).
-- Every mutation goes through `commit(change, message)`: snapshot, apply, PUT the whole inventory, roll back on failure. `change` returns an error string to abort, or nothing to proceed. `save()`/`remove()` alone only touch memory.
-- `render()` redraws everything from `data`. Add/edit dialogs are built per type (`editPart`, `editTop`, `editGear`, `editSystem`) on top of `openForm`.
+## Data model constraints
 
-### Data model constraints
+- Users' files must keep loading: `parseInventory` is deliberately lenient and keeps unknown fields. Tightening it or adding a required field locks people out of their own data. Saving a record must spread the existing one first.
+- A top's `slots` maps **slot name** to part id, or `'__na'` (built into another part). Renaming a built-in system id or slot name orphans saved data.
+- A part's `qty` includes copies installed in tops; spare counts are derived, never stored.
+- A top's own `paid`/`value` replaces the sum of its parts; `topSum`, `totalOf` and `unpricedCount` depend on this.
+- Money fields may be strings or missing in old files; read them through `toAmount`.
 
-- A top's `slots` maps **slot name** to part id, or to `'__na'` ("built into another part"). Renaming a slot or a system id in `BUILTIN` orphans saved data.
-- A part's `qty` includes copies installed in tops; spare count is derived (`used`/`spare`), never stored.
-- A top-level `paid`/`value` on a top replaces the sum of its parts. `topSum`, `total` and `unpriced` all depend on this to avoid double counting.
-- `valid()`/`check` reject the entire file if any record fails, and the app then refuses to write. Tightening a check or adding a required field breaks existing user files.
-- Restoring a backup merges by id; records not in the backup are kept.
+## Security constraints
 
-## Constraints
+- Only private repositories: the list filters them and every read and write re-checks.
+- The GitHub token stays in an AES-256-GCM sealed, HttpOnly cookie. Cookie names and sealing format are shared with existing sessions.
+- Non-GET requests need a same-origin `Origin` header (Astro's own `checkOrigin` is off). New state-changing routes go below that check.
+- Astro generates the policy with script hashes (`security.csp`); `netlify.toml` adds only `frame-ancestors` and `base-uri`. No inline `style` attributes, no external style or font origins (fonts are self-hosted, and `assetsInlineLimit` is 0 to avoid `data:` URLs).
+- CSV cells go through `cell()` to block formula injection.
 
-- The CSP in `netlify.toml` allows scripts only from the site itself (no inline scripts), and Google Fonts is the only external style/font origin.
-- `cell()` in the CSV export guards against formula injection; keep new columns going through it.
+## Testing notes
+
+- DOM tests opt in with `// @vitest-environment jsdom`.
+- Server tests mock `astro:env/server`, which otherwise snapshots the environment at load.
