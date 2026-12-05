@@ -24,6 +24,7 @@ export const BUILTIN_SYSTEMS: readonly System[] = [
   system('bqd', 'Burst: QuadDrive / QuadStrike', 'Burst', 'Energy Layer,Forge Disc,Driver,Armor Tip?'),
   // Hasbro's Pro Series fits only itself, so it is its own generation.
   system('bpro', 'Burst: Pro Series', 'BurstPro', 'Energy Layer,Layer Ring?,Forge Disc,Disc Frame?,Performance Tip'),
+  system('bprogt', 'Burst: Pro Series GT', 'BurstPro', 'GT Chip,Layer Weight?,Energy Layer Base,Forge Disc,Disc Frame?,Performance Tip'),
   system('bx', 'X: Basic and Unique (BX, UX)', 'X', 'Blade,Ratchet,Bit'),
   system('cx', 'X: Custom (CX)', 'X', 'Lock Chip,Main Blade,Assist Blade,Ratchet,Bit'),
   system('cxx', 'X: Custom Expand (CX)', 'X', 'Lock Chip,Metal Blade,Over Blade,Assist Blade,Ratchet,Bit'),

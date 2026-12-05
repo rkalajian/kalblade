@@ -1,8 +1,9 @@
-# Task: sold price links
+# Task: second Pro Series layout (GT)
 
-- Goal: help the owner estimate value without a price feed.
-- Design (owner chose option 1, 2026-12-05): "Check sold prices" link on Beyblade, part, stadium and accessory cards, opening eBay's sold listings for the name. No fetching, no API key; the value is typed in by hand.
-- Not taken: Beycentral data (needs their written permission), eBay Browse API (asking prices; license unread), PriceCharting (no toy coverage found).
-- Files: `src/domain/market.ts`, `src/components/ui/Card.tsx`, three list components, `README.md`, tests.
-- Done when: `npm test`, `npm run check`, `npm run build` pass; merged and live.
+- Goal: Pro Series tops whose layer splits into chip, weight and base (for example Judgement Joker).
+- Design (owner approved, 2026-12-05): new system `bprogt` "Burst: Pro Series GT" in generation `BurstPro`: GT Chip, Layer Weight (optional), Energy Layer Base, Forge Disc, Disc Frame (optional), Performance Tip. `bpro` unchanged, so saved Beyblades are unaffected.
+- Not taken: adding the slots to `bpro`.
+- Source: https://consumercare.hasbro.com/api/download/F2335_en-us ("Disc Frame" is our name for the second part of the two-part disc).
+- Files: `src/domain/systems.ts`, `tests/domain/`.
+- Done when: `npm test`, `npm run check`, `npm run build` pass.
 - Executor: Claude
