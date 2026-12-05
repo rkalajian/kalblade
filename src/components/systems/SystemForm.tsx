@@ -26,7 +26,7 @@ export function SystemForm({ inventory, record, onSubmit, onClose }: FormProps<S
       onDelete={record && ((inv) => deleteSystem(inv, record.id))}
     >
       <Hint>
-        For new releases or layouts that are not built in. Use an existing generation code (Plastic, HMS, Metal, Burst, X)
+        For new releases or layouts that are not built in. Use an existing generation code (Plastic, HMS, Metal, Burst, BurstPro, X)
         to share spare parts with it, or type a new one.
       </Hint>
       <datalist id={listId}>{families(inventory).map((f) => <option key={f} value={f} />)}</datalist>

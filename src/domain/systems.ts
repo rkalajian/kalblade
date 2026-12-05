@@ -22,6 +22,8 @@ export const BUILTIN_SYSTEMS: readonly System[] = [
   system('bsk', 'Burst: Superking / Surge', 'Burst', 'Superking Chip,Ring,Chassis,Forge Disc?,Driver'),
   system('bdb', 'Burst: Dynamite Battle / BU', 'Burst', 'Core,Blade,Armor?,Forge Disc,Driver'),
   system('bqd', 'Burst: QuadDrive / QuadStrike', 'Burst', 'Energy Layer,Forge Disc,Driver,Armor Tip?'),
+  // Hasbro's Pro Series fits only itself, so it is its own generation.
+  system('bpro', 'Burst: Pro Series', 'BurstPro', 'Energy Layer,Layer Ring?,Forge Disc,Disc Frame?,Performance Tip'),
   system('bx', 'X: Basic and Unique (BX, UX)', 'X', 'Blade,Ratchet,Bit'),
   system('cx', 'X: Custom (CX)', 'X', 'Lock Chip,Main Blade,Assist Blade,Ratchet,Bit'),
   system('cxx', 'X: Custom Expand (CX)', 'X', 'Lock Chip,Metal Blade,Over Blade,Assist Blade,Ratchet,Bit'),
@@ -32,6 +34,7 @@ export const FAMILY_NAMES: Readonly<Record<string, string>> = {
   HMS: 'HMS',
   Metal: 'Metal Fight / Fusion',
   Burst: 'Burst',
+  BurstPro: 'Burst Pro Series',
   X: 'Beyblade X',
 };
 export const BRANDS = ['Takara Tomy', 'Hasbro', 'Other / unofficial', 'Unknown'] as const;
