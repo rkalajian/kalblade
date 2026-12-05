@@ -16,7 +16,8 @@ export function DataTools({ inventory, disabled, onCommit, onNotice }: Props) {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    const backup = parseBackup(await file.text());
+    // A file that cannot be read gets the same answer as one that is not a backup.
+    const backup = parseBackup(await file.text().catch(() => ''));
     if (!backup) return onNotice('That file is not a backup from this page.');
     let count = 0;
     const error = await onCommit((current) => {

@@ -115,6 +115,15 @@ describe('editing', () => {
     expect(saved().data.tops.at(-1)!.slots).toEqual({ Blade: 'nope' });
   });
 
+  it('shows and keeps notes that are not text', async () => {
+    file.parts[0]!.notes = { from: 'Sam' } as unknown as string;
+    const user = await open('Parts');
+    expect(screen.getByText('{"from":"Sam"}')).toBeTruthy();
+    await click(user, 'Edit Dran Sword');
+    await click(user, 'Save');
+    expect(saved().data.parts[0]!.notes).toBe('{"from":"Sam"}');
+  });
+
   it('adds a custom system', async () => {
     const user = await open('Systems');
     await click(user, 'Add system');
@@ -133,6 +142,13 @@ describe('data tools', () => {
   it('rejects a file that is not a backup', async () => {
     const user = await open();
     await pick(user, 'nope');
+    expect(await screen.findByText('That file is not a backup from this page.')).toBeTruthy();
+    expect(api.save).not.toHaveBeenCalled();
+  });
+  it('reports a file that cannot be read', async () => {
+    const user = await open();
+    vi.spyOn(Blob.prototype, 'text').mockRejectedValue(new Error('gone'));
+    await pick(user, '{}');
     expect(await screen.findByText('That file is not a backup from this page.')).toBeTruthy();
     expect(api.save).not.toHaveBeenCalled();
   });

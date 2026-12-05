@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { toText } from '../../domain/text';
 import { Button } from './Button';
 
 type Props = { title: string; meta: (string | false | undefined)[]; notes?: string; footer: ReactNode; children?: ReactNode };
@@ -11,7 +12,7 @@ export function Card({ title, meta, notes, footer, children }: Props) {
         <p className="text-sm text-muted">{meta.filter(Boolean).join(' · ')}</p>
       </div>
       {children}
-      {notes && <p className="text-sm text-muted">{notes}</p>}
+      {!!notes && <p className="text-sm text-muted">{toText(notes)}</p>}
       <footer className="mt-auto flex items-center justify-between gap-2 pt-1">{footer}</footer>
     </article>
   );

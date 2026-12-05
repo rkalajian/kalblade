@@ -2,6 +2,7 @@ import { usedCount } from '../../domain/math';
 import { createId, deletePart, savePart } from '../../domain/mutations';
 import type { Part } from '../../domain/schema';
 import { families, familyName, slotsInFamily } from '../../domain/systems';
+import { toText } from '../../domain/text';
 import { DetailsFields, detailsDraft, toDetails } from '../forms/details';
 import { Options } from '../forms/Options';
 import { RecordForm, type FormProps } from '../forms/RecordForm';
@@ -16,7 +17,7 @@ export function PartForm({ inventory, record, defaultFamily, onSubmit, onClose }
       name: record?.name ?? '',
       fam,
       slot: record?.slot || slotsInFamily(inventory, fam)[0] || '',
-      color: record?.color ?? '',
+      color: toText(record?.color),
       qty: String(record?.qty ?? 1),
     };
   });

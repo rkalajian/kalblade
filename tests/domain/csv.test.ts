@@ -9,6 +9,11 @@ describe('toCsv', () => {
     expect(rows).toHaveLength(6);
     expect(rows[1]).toContain('"Blade: Dran Sword; Ratchet: 3-60; Bit: built in"');
   });
+  it('writes structured notes as their content', () => {
+    const inv = sample();
+    inv.parts[0]!.notes = { from: 'Sam' } as unknown as string;
+    expect(toCsv(inv)).toContain('"{""from"":""Sam""}"');
+  });
   it('defuses formulas and doubles quotes', () => {
     const inv = sample();
     inv.parts[0]!.name = '=1+1';

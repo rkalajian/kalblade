@@ -29,7 +29,8 @@ export type Inventory = { parts: Part[]; tops: Top[]; gear: Gear[]; systems: Sys
 z.config({ jitless: true });
 
 const identity = { id: z.string().regex(/^[A-Za-z0-9_-]+$/), name: z.string() };
-const quantity = z.number().int().positive();
+// Number.isInteger, not .int(): the latter also rejects very large whole numbers older files may hold.
+const quantity = z.custom<number>((v) => Number.isInteger(v) && (v as number) > 0);
 const present = z.custom<unknown>(Boolean);
 
 const part = z.looseObject({ ...identity, qty: quantity, fam: present, slot: present });
