@@ -16,6 +16,7 @@ function TopCard({ inventory, top, onEdit }: { inventory: Inventory; top: Top; o
 
   return (
     <Card
+      priced
       title={top.name}
       meta={[system?.name, top.brand, top.condition, !!top.spin && top.spin !== 'Unknown' && `${top.spin} spin`]}
       notes={top.notes}

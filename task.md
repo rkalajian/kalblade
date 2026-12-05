@@ -1,9 +1,8 @@
-# Task: Beyblade Burst Pro Series support
+# Task: sold price links
 
-- Goal: built-in system for Hasbro's Burst Pro Series.
-- Design (owner approved "five slots", 2026-12-05): system `bpro`, own generation `BurstPro` ("Burst Pro Series"); slots Energy Layer, Layer Ring (optional), Forge Disc, Disc Frame (optional), Performance Tip. "Layer Ring" and "Disc Frame" are our names; Hasbro's sheets say "two-part".
-- Alternative not taken: three slots, two-part pieces tracked as one.
-- Sources: https://consumercare.hasbro.com/api/download/F2328_en-us , https://consumercare.hasbro.com/api/download/F4554_en-us
-- Files: `src/domain/systems.ts`, `SystemForm.tsx` hint, `README.md`, `tests/domain/`.
-- Done when: `npm test`, `npm run check`, `npm run build` pass; pull request open.
+- Goal: help the owner estimate value without a price feed.
+- Design (owner chose option 1, 2026-12-05): "Check sold prices" link on Beyblade, part, stadium and accessory cards, opening eBay's sold listings for the name. No fetching, no API key; the value is typed in by hand.
+- Not taken: Beycentral data (needs their written permission), eBay Browse API (asking prices; license unread), PriceCharting (no toy coverage found).
+- Files: `src/domain/market.ts`, `src/components/ui/Card.tsx`, three list components, `README.md`, tests.
+- Done when: `npm test`, `npm run check`, `npm run build` pass; merged and live.
 - Executor: Claude

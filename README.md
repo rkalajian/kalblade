@@ -10,6 +10,7 @@ Live site: <https://kalblade.netlify.app>
 - Beyblades built from parts, with spare counts worked out for you.
 - Built-in layouts from the original plastic generation to Beyblade X, including Burst Pro Series, plus your own custom systems.
 - Estimated value and amount paid, priced per part or per whole Beyblade.
+- "Check sold prices" on each item opens eBay's sold listings for its name, so you can set a value.
 - Search and filter by generation.
 - CSV export, backup download and restore.
 
