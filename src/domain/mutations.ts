@@ -1,4 +1,5 @@
 import { NOT_APPLICABLE, type Inventory, type Part, type SystemSlot } from './schema';
+import { upsert } from './collections';
 import { spareCount, usedCount } from './math';
 import { findSystem } from './systems';
 
@@ -20,12 +21,6 @@ export const createId = (): string => Date.now().toString(36) + Math.random().to
 const success = (inventory: Inventory): Result => ({ ok: true, inventory });
 const failure = (error: string): Result => ({ ok: false, error });
 
-/** Replaces the record with the same id in place, or appends it. */
-function upsert<T extends { id: string }>(list: T[], record: T): T[] {
-  return list.some((r) => r.id === record.id)
-    ? list.map((r) => (r.id === record.id ? record : r))
-    : [...list, record];
-}
 const without = <T extends { id: string }>(list: T[], id: string): T[] => list.filter((r) => r.id !== id);
 
 const details = (d: Details): Details => ({
