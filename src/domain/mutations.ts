@@ -1,0 +1,152 @@
+import { NOT_APPLICABLE, type Inventory, type Part, type SystemSlot } from './schema';
+import { spareCount, usedCount } from './math';
+import { findSystem } from './systems';
+
+/* Every change is a pure function: it returns a new inventory or a message for the user. */
+
+export type Result = { ok: true; inventory: Inventory } | { ok: false; error: string };
+export type Details = { brand: string; condition: string; paid: number | null; value: number | null; notes: string };
+export type PartInput = Details & { id?: string; name: string; fam: string; slot: string; color: string; qty: number };
+/** `choice` is '' for nothing, a part id, NEW_PART or NOT_APPLICABLE. */
+export type SlotPick = { slot: string; choice: string; newName: string };
+export type TopInput = Details & { id?: string; name: string; sys: string; spin: string; picks: SlotPick[] };
+export type GearInput = Details & { id?: string; kind: 'stadium' | 'accessory'; name: string; cat: string; fam: string; qty: number };
+export type SystemInput = { id?: string; name: string; fam: string; slotsText: string };
+
+export const NEW_PART = '__new';
+
+export const createId = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+const success = (inventory: Inventory): Result => ({ ok: true, inventory });
+const failure = (error: string): Result => ({ ok: false, error });
+
+/** Replaces the record with the same id in place, or appends it. */
+function upsert<T extends { id: string }>(list: T[], record: T): T[] {
+  return list.some((r) => r.id === record.id)
+    ? list.map((r) => (r.id === record.id ? record : r))
+    : [...list, record];
+}
+const without = <T extends { id: string }>(list: T[], id: string): T[] => list.filter((r) => r.id !== id);
+
+const details = (d: Details): Details => ({
+  brand: d.brand.trim(),
+  condition: d.condition.trim(),
+  paid: d.paid,
+  value: d.value,
+  notes: d.notes.trim(),
+});
+
+export function savePart(inv: Inventory, input: PartInput, newId: () => string): Result {
+  const name = input.name.trim();
+  const qty = Math.floor(input.qty);
+  const existing = inv.parts.find((p) => p.id === input.id);
+  const used = existing ? usedCount(inv, existing.id) : 0;
+  if (!name) return failure('Enter a name.');
+  if (!(qty >= 1)) return failure('Quantity must be at least 1.');
+  if (qty < used) return failure(`${used} of these are in Beyblades. Take them out before lowering the quantity.`);
+  const record: Part = {
+    ...existing,
+    ...details(input),
+    id: existing?.id ?? newId(),
+    name,
+    // A part that is in a Beyblade keeps its generation and type.
+    fam: existing && used ? existing.fam : input.fam,
+    slot: existing && used ? existing.slot : input.slot,
+    color: input.color.trim(),
+    qty,
+  };
+  return success({ ...inv, parts: upsert(inv.parts, record) });
+}
+
+export function saveTop(inv: Inventory, input: TopInput, newId: () => string): Result {
+  const system = findSystem(inv, input.sys);
+  const name = input.name.trim();
+  if (!name) return failure('Enter a name.');
+  if (!system) return failure('Choose a system.');
+  const blank = input.picks.find((p) => p.choice === NEW_PART && !p.newName.trim());
+  if (blank) return failure(`Enter a name for the new ${blank.slot}, or choose another option.`);
+
+  const common = details(input);
+  const slots: Record<string, string> = {};
+  let parts = inv.parts;
+  for (const pick of input.picks) {
+    if (pick.choice !== NEW_PART) {
+      if (pick.choice) slots[pick.slot] = pick.choice;
+      continue;
+    }
+    // A typed name reuses a matching spare, otherwise adds one to Parts.
+    const typed = pick.newName.trim();
+    const matches = parts.filter(
+      (p) => p.fam === system.fam && p.slot === pick.slot
+        && p.name.toLowerCase() === typed.toLowerCase() && p.brand === common.brand,
+    );
+    let part = matches.find((p) => spareCount({ ...inv, parts }, p, input.id) > 0);
+    if (!part) {
+      const [first] = matches;
+      part = first
+        ? { ...first, qty: first.qty + 1 }
+        : { id: newId(), name: typed, fam: system.fam, slot: pick.slot, color: '', qty: 1,
+            brand: common.brand, condition: common.condition, paid: null, value: null, notes: '' };
+      parts = upsert(parts, part);
+    }
+    slots[pick.slot] = part.id;
+  }
+
+  const stillSpare = (id: string) => {
+    const part = parts.find((p) => p.id === id);
+    return !!part && spareCount({ ...inv, parts }, part, input.id) >= 1;
+  };
+  if (!Object.values(slots).every((id) => id === NOT_APPLICABLE || stillSpare(id)))
+    return failure('A chosen part is no longer spare. Pick another.');
+
+  const existing = inv.tops.find((t) => t.id === input.id);
+  const record = { ...existing, ...common, id: existing?.id ?? newId(), name, sys: system.id, spin: input.spin, slots };
+  return success({ ...inv, parts, tops: upsert(inv.tops, record) });
+}
+
+export function saveGear(inv: Inventory, input: GearInput, newId: () => string): Result {
+  const name = input.name.trim();
+  const qty = Math.floor(input.qty);
+  if (!name) return failure('Enter a name.');
+  if (!(qty >= 1)) return failure('Quantity must be at least 1.');
+  const existing = inv.gear.find((g) => g.id === input.id);
+  const record = {
+    ...existing, ...details(input), id: existing?.id ?? newId(),
+    kind: input.kind, name, cat: input.cat.trim(), fam: input.fam, qty,
+  };
+  return success({ ...inv, gear: upsert(inv.gear, record) });
+}
+
+export const systemInUse = (inv: Inventory, id: string): boolean => inv.tops.some((t) => t.sys === id);
+
+/** One part type per line; a trailing `?` marks it optional. */
+const parseSlots = (text: string): SystemSlot[] =>
+  text.split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => ({ n: line.replace(/\?+$/, '').trim(), opt: line.endsWith('?') }))
+    .filter((slot) => slot.n);
+
+export function saveSystem(inv: Inventory, input: SystemInput, newId: () => string): Result {
+  if (input.id && systemInUse(inv, input.id)) return success(inv);
+  const name = input.name.trim();
+  const fam = input.fam.trim();
+  const slots = parseSlots(input.slotsText);
+  if (!name || !fam || !slots.length) return failure('Enter a name, a generation and at least one part type.');
+  if (new Set(slots.map((s) => s.n)).size < slots.length) return failure('Each part type needs a different name.');
+  const existing = inv.systems.find((s) => s.id === input.id);
+  const record = { ...existing, id: existing?.id ?? newId(), name, fam, slots };
+  return success({ ...inv, systems: upsert(inv.systems, record) });
+}
+
+export function deletePart(inv: Inventory, id: string): Result {
+  if (usedCount(inv, id)) return failure('This part is in a Beyblade. Remove it from that Beyblade first.');
+  return success({ ...inv, parts: without(inv.parts, id) });
+}
+/** Deleting a Beyblade takes it apart; its parts stay as spares. */
+export const deleteTop = (inv: Inventory, id: string): Result => success({ ...inv, tops: without(inv.tops, id) });
+export const deleteGear = (inv: Inventory, id: string): Result => success({ ...inv, gear: without(inv.gear, id) });
+export function deleteSystem(inv: Inventory, id: string): Result {
+  if (systemInUse(inv, id)) return failure('Beyblades use this system. Change or delete them first.');
+  return success({ ...inv, systems: without(inv.systems, id) });
+}
