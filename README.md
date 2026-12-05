@@ -8,13 +8,42 @@ Live site: <https://kalblade.netlify.app>
 
 ## Features
 - Beyblades built from parts, with spare counts worked out for you.
-- Built-in layouts from the original plastic generation to Beyblade X, including Burst Pro Series, plus your own custom systems.
-- Estimated value and amount paid, priced per part or per whole Beyblade.
-- "Check sold prices" on each item opens eBay's sold listings for its name, so you can set a value.
-- Add the people in your household on the People tab, give items an owner, and filter and total by person. Whoever owns a Beyblade owns its parts; copies with different owners are listed separately.
-- Up to four photos on each Beyblade, part, stadium or accessory, saved to `images/` in your repository.
-- Search and filter by generation.
-- CSV export, backup download and restore.
+- Stadiums, launchers, grips and other accessories.
+- Built-in part layouts for most generations, plus your own.
+- Owners for people sharing a collection.
+- Up to four photos per item.
+- Estimated value and amount paid, with a link to eBay's sold listings.
+- Search, filters, CSV export, backup and restore.
+
+## Using it
+**Beyblades and parts.** Choose Add Beyblade, pick a system and name its parts. A new name is added
+to Parts for you; a matching spare is used first. A slot can also be left empty or marked as built
+into another part. Deleting a Beyblade takes it apart and keeps its parts as spares.
+
+**Value.** Enter what you paid and an estimated value on each part, or on a whole Beyblade to
+replace the sum of its parts. "Check sold prices" opens eBay's sold listings for the item's name.
+Prices are not fetched for you.
+
+**People.** Add household members on the People tab, then set an owner on any item. Whoever owns a
+Beyblade owns its parts, and copies of a part with different owners are listed separately. Taking the
+Beyblade apart leaves the parts with that owner. The owner filter also narrows the totals. Someone
+who still owns items cannot be deleted.
+
+**Photos.** Add up to four to a Beyblade, part, stadium or accessory; the first appears on its card.
+The browser shrinks each picture to a JPEG of at most 1600 pixels before it is saved to `images/` in
+your repository. Add a description for people using screen readers.
+
+## Built-in systems
+| Generation | Systems |
+| --- | --- |
+| Plastic (original) | Standard, Engine Gear |
+| Hard Metal System | HMS |
+| Metal Fight / Fusion | Fusion / Masters, 4D (Metal Fury), Shogun Steel / Zero-G |
+| Burst | Single, dual and God; Cho-Z / Turbo; GT / Rise; Superking / Surge; Dynamite Battle / BU; QuadDrive / QuadStrike |
+| Burst Pro Series | Pro Series, Pro Series GT |
+| Beyblade X | Basic and Unique (BX, UX), Custom (CX), Custom Expand (CX) |
+
+Anything else can be defined on the Systems tab.
 
 ## Develop
 Built with Astro, React, Tailwind 4 and TypeScript. Needs the Node version in `.nvmrc` (or any
@@ -34,7 +63,8 @@ Git) and add `http://localhost:4321/api/callback` as a callback URL in your GitH
 | Folder | Contents |
 | --- | --- |
 | `src/domain/` | Inventory rules in plain TypeScript, shared by browser and server |
-| `src/server/` | GitHub sign-in, sessions and repository storage |
+| `src/server/` | GitHub sign-in, sessions, inventory and photo storage |
+| `src/client/` | Calls to the server, downloads and photo resizing |
 | `src/hooks/`, `src/components/` | The React interface |
 | `src/pages/` | The Astro page and the `/api/*` endpoint |
 | `tests/` | Vitest tests |
@@ -76,16 +106,23 @@ Redeploy after setting them.
 ## Behavior to know about
 - If the file changes on GitHub while you have the page open, your save is refused and the
   latest copy is loaded. Make the change again.
-- The file is written to the repository's default branch. Branch protection that blocks direct
+- Files are written to the repository's default branch. Branch protection that blocks direct
   commits will block saving.
 - Netlify limits the size of a request to a function. Check the current limit in Netlify's docs
   if your collection grows very large.
 - "Download backup" and "Restore backup" work independently of GitHub. A backup refers to photos but
   does not contain them; clone the repository for a full copy.
-- Removing a photo deletes the file, but it stays in the repository's Git history.
+- Removing a photo deletes the file, but it stays in the repository's Git history. Closing a form
+  after a refused save can leave an unused file in `images/`.
+- If the browser cannot read a picture, try a JPEG or PNG.
+- After the site is updated, reload pages that were already open. An older page can drop newer
+  information when it saves.
 
 ## Security
 - The GitHub token is kept in an encrypted, HttpOnly cookie and is never readable by page scripts.
-- A Content Security Policy allows only the site's own scripts, styles and fonts. Scripts that
+- Only private repositories are read or written. Photos are served only to a signed-in user, and
+  browsers may keep a private copy for up to an hour.
+- A Content Security Policy allows only the site's own scripts, styles, fonts and images (plus
+  previews of pictures you are adding). Scripts that
   Netlify injects into pages (such as its preview toolbar) can be blocked by it and show as
   console errors.
