@@ -1,7 +1,7 @@
 import { useSession } from '../hooks/useSession';
 import { Collection } from './Collection';
+import { Home } from './home/Home';
 import { Header } from './layout/Header';
-import { SignIn } from './layout/SignIn';
 import { Status } from './layout/Status';
 
 function Screen() {
@@ -12,7 +12,7 @@ function Screen() {
     <>
       <Header />
       <Status>{status === 'checking' ? 'Checking your sign-in…' : error}</Status>
-      {status === 'signedOut' && <SignIn />}
+      {status === 'signedOut' && <Home />}
     </>
   );
 }

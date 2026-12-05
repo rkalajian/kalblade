@@ -23,6 +23,17 @@ describe('App', () => {
     render(<App />);
     expect((await screen.findByRole('link', { name: 'Sign in with GitHub' })).getAttribute('href')).toBe('/api/login');
   });
+  it('explains the app and links to the guide when signed out', async () => {
+    vi.spyOn(api, 'me').mockRejectedValue(new ApiError(401, 'Not signed in.'));
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Get started' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to');
+  });
+  it('links to the guide when signed in', async () => {
+    render(<App />);
+    await screen.findByText('Signed in as me. Choose a repository.');
+    expect(screen.getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to');
+  });
   it('asks for a repository', async () => {
     render(<App />);
     expect(await screen.findByText('Signed in as me. Choose a repository.')).toBeTruthy();

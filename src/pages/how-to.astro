@@ -1,0 +1,145 @@
+---
+import '@fontsource/chakra-petch/600.css';
+import '@fontsource/chakra-petch/700.css';
+import '@fontsource-variable/source-sans-3';
+import '../styles/global.css';
+import { Header } from '../components/layout/Header';
+
+const sections = [
+  { id: 'setup', title: 'Set up' },
+  { id: 'beyblades', title: 'Beyblades and parts' },
+  { id: 'gear', title: 'Stadiums and accessories' },
+  { id: 'find', title: 'Search and filter' },
+  { id: 'value', title: 'Value and cost' },
+  { id: 'people', title: 'People and owners' },
+  { id: 'photos', title: 'Photos' },
+  { id: 'systems', title: 'Your own systems' },
+  { id: 'backup', title: 'Export, backup and restore' },
+  { id: 'trouble', title: 'If something goes wrong' },
+];
+const title = (id: string) => sections.find((s) => s.id === id)!.title;
+const heading = 'mb-3 text-2xl font-bold';
+const list = 'flex flex-col gap-2 pl-6';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to use · Beyblade Inventory</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div class="mx-auto max-w-5xl px-4 pt-5 pb-16">
+      <Header link={{ href: '/', label: 'Back to inventory' }} />
+      <main class="max-w-2xl pt-8">
+        <h2 class="text-4xl font-bold">How to use</h2>
+
+        <nav aria-labelledby="contents" class="my-6 rounded-lg border border-line bg-panel p-4">
+          <h3 id="contents" class="text-lg font-bold">On this page</h3>
+          <ul class="mt-1 sm:columns-2">
+            {sections.map((s) => <li><a class="inline-block py-1 underline" href={`#${s.id}`}>{s.title}</a></li>)}
+          </ul>
+        </nav>
+
+        <div class="flex flex-col gap-10">
+          <section id="setup">
+            <h3 class={heading}>{title('setup')}</h3>
+            <p class="mb-3">You need a GitHub account.</p>
+            <ol class={`list-decimal ${list}`}>
+              <li>On GitHub, create a <b>private</b> repository for your inventory and initialize it with a README.</li>
+              <li>Open the home page and choose <b>Sign in with GitHub</b>.</li>
+              <li>Choose <b>Add or remove repositories</b>, install the app on that repository only, then reload the page.</li>
+              <li>Pick the repository under <b>Repository</b>. This browser remembers your choice.</li>
+            </ol>
+          </section>
+
+          <section id="beyblades">
+            <h3 class={heading}>{title('beyblades')}</h3>
+            <ul class={`list-disc ${list}`}>
+              <li>On the Beyblades tab, choose <b>Add Beyblade</b>. Give it a name, pick a system and a spin direction.</li>
+              <li>For each slot, choose a spare part or name a new one. A typed name uses a matching spare, or adds a new part.</li>
+              <li>A slot can also be left empty or marked as built into another part.</li>
+              <li>On the Parts tab, choose <b>Add part</b> to record spares, including how many you own.</li>
+              <li>A part used in a Beyblade has its generation and type locked.</li>
+              <li>Deleting a Beyblade takes it apart and keeps its parts as spares. Delete asks you to confirm.</li>
+            </ul>
+          </section>
+
+          <section id="gear">
+            <h3 class={heading}>{title('gear')}</h3>
+            <p>Use the Stadiums and Accessories tabs for stadiums, launchers, grips and other gear.</p>
+          </section>
+
+          <section id="find">
+            <h3 class={heading}>{title('find')}</h3>
+            <p>
+              Search covers names, parts and notes. You can also narrow by generation, and by owner once you have added people.
+              The totals at the top follow the owner filter.
+            </p>
+          </section>
+
+          <section id="value">
+            <h3 class={heading}>{title('value')}</h3>
+            <ul class={`list-disc ${list}`}>
+              <li>Enter what you paid and an estimated value on each part.</li>
+              <li>Or price a whole Beyblade. Its figure replaces the sum of its parts, so nothing is counted twice.</li>
+              <li><b>Check sold prices</b> opens eBay's sold listings for the item's name in a new tab. Prices are not filled in for you.</li>
+            </ul>
+          </section>
+
+          <section id="people">
+            <h3 class={heading}>{title('people')}</h3>
+            <ul class={`list-disc ${list}`}>
+              <li>Add household members on the People tab, then set an owner on any item.</li>
+              <li>Whoever owns a Beyblade owns its parts. Copies of a part with different owners are listed separately.</li>
+              <li>Taking a Beyblade apart leaves the parts with that owner.</li>
+              <li>Someone who still owns items cannot be deleted.</li>
+            </ul>
+          </section>
+
+          <section id="photos">
+            <h3 class={heading}>{title('photos')}</h3>
+            <ul class={`list-disc ${list}`}>
+              <li>Add up to four photos to a Beyblade, part, stadium or accessory. The first appears on its card.</li>
+              <li>Pictures are shrunk in your browser before they are saved to <code>images/</code> in your repository.</li>
+              <li>Add a description to each photo for people using screen readers.</li>
+              <li>If a picture cannot be read, try a JPEG or PNG.</li>
+              <li>A removed photo stays in the repository's Git history.</li>
+            </ul>
+          </section>
+
+          <section id="systems">
+            <h3 class={heading}>{title('systems')}</h3>
+            <ul class={`list-disc ${list}`}>
+              <li>For new releases or layouts that are not built in, choose <b>Add system</b> on the Systems tab.</li>
+              <li>List part types one per line, top to bottom. End optional ones with <code>?</code>.</li>
+              <li>Use an existing generation code (Plastic, HMS, Metal, Burst, BurstPro, X) to share spare parts with it, or type a new one.</li>
+              <li>A system that Beyblades use cannot be changed.</li>
+            </ul>
+          </section>
+
+          <section id="backup">
+            <h3 class={heading}>{title('backup')}</h3>
+            <ul class={`list-disc ${list}`}>
+              <li><b>Download CSV</b> gives you a spreadsheet-friendly copy.</li>
+              <li><b>Download backup</b> saves your records to a file. It refers to photos but does not contain them; clone the repository for a full copy.</li>
+              <li><b>Restore backup</b> brings back the records in that file. Records not in the backup are left as they are.</li>
+            </ul>
+          </section>
+
+          <section id="trouble">
+            <h3 class={heading}>{title('trouble')}</h3>
+            <ul class={`list-disc ${list}`}>
+              <li><b>Your repository is not listed:</b> check that it is private and that the app is installed on it, then reload the page.</li>
+              <li><b>A save is refused because the file changed:</b> the latest copy is loaded for you. Make the change again.</li>
+              <li><b>Saving is blocked:</b> files go to the repository's default branch, so branch protection that blocks direct commits will stop saving.</li>
+              <li><b>The site was updated:</b> reload pages that were already open. An older page can drop newer information when it saves.</li>
+            </ul>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
