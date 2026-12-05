@@ -18,6 +18,7 @@ export function GearList({ kind, inventory, filter, onEdit }: Props) {
     <CardGrid total={inventory.gear.filter((g) => g.kind === kind).length} empty={EMPTY[kind]}>
       {filterGear(inventory, kind, filter).map((gear) => (
         <Card
+          priced
           key={gear.id}
           title={gear.name}
           meta={[gear.cat, familyName(gear.fam), gear.brand, gear.condition]}

@@ -17,6 +17,7 @@ export function PartList({ inventory, filter, onEdit }: Props) {
     <CardGrid total={inventory.parts.length} empty="No parts yet. Add loose parts here, or add them while building a Beyblade.">
       {filterParts(inventory, filter).map((part) => (
         <Card
+          priced
           key={part.id}
           title={part.name}
           meta={[familyName(part.fam), part.slot, part.color, part.brand, part.condition]}
