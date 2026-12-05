@@ -13,19 +13,26 @@ export function slotOptions(inventory: Inventory, system: System, slot: SystemSl
     (p) => p.fam === system.fam && p.slot === slot.n
       && (spareCount(inventory, p, top?.id) > 0 || top?.slots[slot.n] === p.id),
   );
+  const stored = top?.sys === system.id ? top.slots[slot.n] : undefined;
+  // Keep a stored reference selectable even when it no longer fits, so saving cannot drop it.
+  const stray: [string, string][] = [];
+  if (stored && stored !== NOT_APPLICABLE && !fits.some((p) => p.id === stored)) {
+    const part = inventory.parts.find((p) => p.id === stored);
+    stray.push([stored, part ? `${part.name} (does not fit this slot)` : '(missing part)']);
+  }
   return [
     ['', slot.opt ? 'None (optional)' : 'Not listed'],
+    ...stray,
     ...fits.map((p): [string, string] => [p.id, p.color ? `${p.name} (${p.color})` : p.name]),
     [NEW_PART, 'Type a new part…'],
     [NOT_APPLICABLE, 'Built into another part'],
   ];
 }
 
-/** Starting choices for a system: the stored ones if they still exist, otherwise empty. */
-export function initialPicks(inventory: Inventory, system: System, top?: Top): Picks {
+/** Starting choices for a system: the stored ones for the Beyblade's own system, otherwise empty. */
+export function initialPicks(system: System, top?: Top): Picks {
   return Object.fromEntries(system.slots.map((slot) => {
     const stored = top?.sys === system.id ? top.slots[slot.n] : undefined;
-    const offered = slotOptions(inventory, system, slot, top).some(([value]) => value === stored);
-    return [slot.n, { ...NO_PICK, choice: offered ? stored! : '' }];
+    return [slot.n, { ...NO_PICK, choice: stored ?? '' }];
   }));
 }

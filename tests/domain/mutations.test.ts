@@ -66,6 +66,23 @@ describe('beyblades', () => {
   });
 });
 
+describe('beyblades with missing references', () => {
+  it('keeps system and parts when the system no longer exists', () => {
+    const inv = sample();
+    inv.tops[0]!.sys = 'gone';
+    const next = must(saveTop(inv, { ...newTop('Blade', ''), id: 't1', sys: 'gone', picks: [] }, id));
+    expect(next.tops[0]).toMatchObject({ name: 'Fresh', sys: 'gone', slots: inv.tops[0]!.slots });
+  });
+  it('will not create a Beyblade on a missing system', () =>
+    expect(saveTop(sample(), { ...newTop('Blade', ''), sys: 'gone' }, id)).toEqual(fail('Choose a system.')));
+  it('keeps a missing part and a slot the system does not define', () => {
+    const inv = sample();
+    inv.tops[0]!.slots = { Blade: 'nope', Extra: 'p2' };
+    const next = must(saveTop(inv, { ...newTop('Blade', 'nope'), id: 't1' }, id));
+    expect(next.tops[0]!.slots).toEqual({ Blade: 'nope', Extra: 'p2' });
+  });
+});
+
 describe('gear and systems', () => {
   it('adds gear', () =>
     expect(must(saveGear(sample(), { ...details, kind: 'accessory', name: 'Grip', cat: 'Grip', fam: '', qty: 1.9 }, id)).gear.at(-1))

@@ -56,13 +56,23 @@ export function savePart(inv: Inventory, input: PartInput, newId: () => string):
 export function saveTop(inv: Inventory, input: TopInput, newId: () => string): Result {
   const system = findSystem(inv, input.sys);
   const name = input.name.trim();
+  const existing = inv.tops.find((t) => t.id === input.id);
+  const common = details(input);
   if (!name) return failure('Enter a name.');
-  if (!system) return failure('Choose a system.');
+  if (!system) {
+    // A Beyblade whose system has gone keeps it, and its parts, until another is chosen.
+    if (existing?.sys !== input.sys) return failure('Choose a system.');
+    const record = { ...existing, ...common, name, spin: input.spin };
+    return success({ ...inv, tops: upsert(inv.tops, record) });
+  }
   const blank = input.picks.find((p) => p.choice === NEW_PART && !p.newName.trim());
   if (blank) return failure(`Enter a name for the new ${blank.slot}, or choose another option.`);
 
-  const common = details(input);
-  const slots: Record<string, string> = {};
+  const held: Record<string, string> = existing?.sys === system.id ? existing.slots : {};
+  // Stored entries for slots this system does not define are carried over untouched.
+  const slots: Record<string, string> = Object.fromEntries(
+    Object.entries(held).filter(([slot]) => !system.slots.some((s) => s.n === slot)),
+  );
   let parts = inv.parts;
   for (const pick of input.picks) {
     if (pick.choice !== NEW_PART) {
@@ -87,14 +97,15 @@ export function saveTop(inv: Inventory, input: TopInput, newId: () => string): R
     slots[pick.slot] = part.id;
   }
 
-  const stillSpare = (id: string) => {
+  const usable = ({ slot }: SlotPick) => {
+    const id = slots[slot];
+    if (!id || id === NOT_APPLICABLE) return true;
     const part = parts.find((p) => p.id === id);
-    return !!part && spareCount({ ...inv, parts }, part, input.id) >= 1;
+    // A reference to a part that no longer exists may stay where it already was.
+    return part ? spareCount({ ...inv, parts }, part, input.id) >= 1 : held[slot] === id;
   };
-  if (!Object.values(slots).every((id) => id === NOT_APPLICABLE || stillSpare(id)))
-    return failure('A chosen part is no longer spare. Pick another.');
+  if (!input.picks.every(usable)) return failure('A chosen part is no longer spare. Pick another.');
 
-  const existing = inv.tops.find((t) => t.id === input.id);
   const record = { ...existing, ...common, id: existing?.id ?? newId(), name, sys: system.id, spin: input.spin, slots };
   return success({ ...inv, parts, tops: upsert(inv.tops, record) });
 }

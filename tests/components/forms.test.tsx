@@ -96,11 +96,23 @@ describe('editing', () => {
     expect(saved().data.tops[0]!.slots).toEqual({ Blade: 'p1', Ratchet: 'p2', Bit: '__na' });
   });
 
-  it('opens a Beyblade with a missing system and part', async () => {
+  it('keeps everything when a Beyblade with a missing system is saved', async () => {
     file.tops.push({ id: 'x', name: 'Orphan', sys: 'gone', slots: { Blade: 'nope' } });
     const user = await open();
     await click(user, 'Edit Orphan');
-    expect(screen.getByLabelText<HTMLSelectElement>('System').value).toBe('pl');
+    expect(screen.getByLabelText<HTMLSelectElement>('System').value).toBe('gone');
+    expect(screen.getByRole('dialog').textContent).toContain('This Beyblade’s system no longer exists.');
+    await click(user, 'Save');
+    expect(saved().data.tops.at(-1)).toMatchObject({ sys: 'gone', slots: { Blade: 'nope' } });
+  });
+
+  it('keeps a missing part when its Beyblade is saved', async () => {
+    file.tops.push({ id: 'x', name: 'Holey', sys: 'bx', slots: { Blade: 'nope' } });
+    const user = await open();
+    await click(user, 'Edit Holey');
+    expect(screen.getByLabelText<HTMLSelectElement>('Blade').value).toBe('nope');
+    await click(user, 'Save');
+    expect(saved().data.tops.at(-1)!.slots).toEqual({ Blade: 'nope' });
   });
 
   it('adds a custom system', async () => {

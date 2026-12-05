@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type SyntheticEvent, type ReactNode } from 'react';
 import type { Result } from '../../domain/mutations';
 import type { Inventory } from '../../domain/schema';
 import type { Commit } from '../../hooks/useInventory';
@@ -43,7 +43,7 @@ export function RecordForm({ title, name, onSave, onDelete, onSubmit, onClose, c
     else onClose();
   }
 
-  function submit(event: FormEvent) {
+  function submit(event: SyntheticEvent) {
     event.preventDefault();
     if (onSave) void run(onSave, 'Save');
     else onClose();

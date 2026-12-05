@@ -1,6 +1,6 @@
 import { createId, deleteTop, saveTop } from '../../domain/mutations';
 import type { Inventory, Top } from '../../domain/schema';
-import { allSystems, BUILTIN_SYSTEMS, findSystem, SPINS } from '../../domain/systems';
+import { allSystems, findSystem, SPINS } from '../../domain/systems';
 import { DetailsFields, detailsDraft, toDetails } from '../forms/details';
 import { Options } from '../forms/Options';
 import { RecordForm, type FormProps } from '../forms/RecordForm';
@@ -9,27 +9,28 @@ import { Field, FieldGrid, Hint } from '../ui/Field';
 import { initialPicks, NO_PICK, slotOptions } from './slotChoices';
 import { SlotField } from './SlotField';
 
-function startingSystem(inventory: Inventory, record: Top | undefined, family: string) {
-  if (record) return findSystem(inventory, record.sys) ?? BUILTIN_SYSTEMS[0]!;
-  return allSystems(inventory).find((s) => s.fam === family) ?? findSystem(inventory, 'bx')!;
-}
+const newTopSystem = (inventory: Inventory, family: string): string =>
+  allSystems(inventory).find((s) => s.fam === family)?.id ?? 'bx';
 
 export function TopForm({ inventory, record, defaultFamily, onSubmit, onClose }: FormProps<Top>) {
   const { draft, setDraft, bind } = useDraft(() => {
-    const system = startingSystem(inventory, record, defaultFamily);
+    const sys = record?.sys ?? newTopSystem(inventory, defaultFamily);
+    const system = findSystem(inventory, sys);
     return {
       ...detailsDraft(record),
       name: record?.name ?? '',
-      sys: system.id,
+      sys,
       spin: record?.spin ?? 'Right',
-      picks: initialPicks(inventory, system, record),
+      picks: system ? initialPicks(system, record) : {},
     };
   });
-  const system = findSystem(inventory, draft.sys) ?? BUILTIN_SYSTEMS[0]!;
+  const system = findSystem(inventory, draft.sys);
+  const systemOptions = allSystems(inventory).map((s): [string, string] => [s.id, s.name]);
+  if (record && !findSystem(inventory, record.sys)) systemOptions.unshift([record.sys, '(missing system)']);
 
   const chooseSystem = (id: string) => {
-    const next = findSystem(inventory, id)!;
-    setDraft((d) => ({ ...d, sys: id, picks: initialPicks(inventory, next, record) }));
+    const next = findSystem(inventory, id);
+    setDraft((d) => ({ ...d, sys: id, picks: next ? initialPicks(next, record) : {} }));
   };
 
   return (
@@ -42,9 +43,9 @@ export function TopForm({ inventory, record, defaultFamily, onSubmit, onClose }:
         ...toDetails(draft),
         id: record?.id,
         name: draft.name,
-        sys: system.id,
+        sys: draft.sys,
         spin: draft.spin,
-        picks: system.slots.map(({ n }) => ({ slot: n, ...(draft.picks[n] ?? NO_PICK) })),
+        picks: (system?.slots ?? []).map(({ n }) => ({ slot: n, ...(draft.picks[n] ?? NO_PICK) })),
       }, createId)}
       onDelete={record && ((inv) => deleteTop(inv, record.id))}
     >
@@ -52,8 +53,8 @@ export function TopForm({ inventory, record, defaultFamily, onSubmit, onClose }:
       <FieldGrid>
         <Field label="Name" wide><input required {...bind('name')} /></Field>
         <Field label="System">
-          <select value={system.id} onChange={(e) => chooseSystem(e.target.value)}>
-            <Options options={allSystems(inventory).map((s): [string, string] => [s.id, s.name])} />
+          <select value={draft.sys} onChange={(e) => chooseSystem(e.target.value)}>
+            <Options options={systemOptions} />
           </select>
         </Field>
         <Field label="Spin direction">
@@ -62,9 +63,13 @@ export function TopForm({ inventory, record, defaultFamily, onSubmit, onClose }:
       </FieldGrid>
 
       <h3 className="text-lg font-bold">Parts</h3>
-      <Hint>Only spare parts are listed. A typed name uses a matching spare, or adds one to Parts.</Hint>
+      <Hint>
+        {system
+          ? 'Only spare parts are listed. A typed name uses a matching spare, or adds one to Parts.'
+          : 'This Beyblade\u2019s system no longer exists. Saving keeps its parts as they are. Choose another system to set them again.'}
+      </Hint>
       <FieldGrid>
-        {system.slots.map((slot) => (
+        {system?.slots.map((slot) => (
           <SlotField
             key={`${system.id}:${slot.n}`}
             slot={slot.n}
