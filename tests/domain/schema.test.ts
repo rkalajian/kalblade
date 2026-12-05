@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { parseInventory } from '../../src/domain/schema';
 import { BUILTIN_SYSTEMS } from '../../src/domain/systems';
 import { totalOf } from '../../src/domain/math';
@@ -20,6 +21,10 @@ describe('parseInventory', () => {
     file.gear.push({ ...file.gear[0]!, name: 'Newer' });
     expect(parseInventory(file)!.gear.map((g) => g.name)).toEqual(['Newer']);
   });
+});
+
+describe('policy compatibility', () => {
+  it('keeps Zod from compiling validators with eval', () => expect(z.config().jitless).toBe(true));
 });
 
 describe('built-in systems', () => {

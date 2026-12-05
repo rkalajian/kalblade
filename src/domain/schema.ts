@@ -25,6 +25,9 @@ export type SystemSlot = { n: string; opt?: boolean };
 export type System = Extra & { id: string; name: string; fam: string; slots: SystemSlot[] };
 export type Inventory = { parts: Part[]; tops: Top[]; gear: Gear[]; systems: System[] };
 
+// Zod's compiled validators probe `new Function`, which the Content Security Policy forbids.
+z.config({ jitless: true });
+
 const identity = { id: z.string().regex(/^[A-Za-z0-9_-]+$/), name: z.string() };
 const quantity = z.number().int().positive();
 const present = z.custom<unknown>(Boolean);
