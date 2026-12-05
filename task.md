@@ -2,4 +2,4 @@
 
 - Goal, steps, files, acceptance criteria: `docs/superpowers/plans/2026-12-05-astro-tailwind-rewrite.md`
 - Design: `docs/superpowers/specs/2026-12-05-astro-tailwind-rewrite-design.md`
-- Executor: Claude (pending owner's choice of execution method)
+- Executor: Claude (native). Implemented; pull request https://github.com/rkalajian/kalblade/pull/1 awaiting owner review
