@@ -15,6 +15,7 @@ describe('parseInventory', () => {
     expect(odd.parts[0]).toMatchObject({ extra: 1, notes: null });
     expect(totalOf(odd, 'value')).toBe(10);
   });
+  it('accepts any whole quantity the old app did', () => expect(parseInventory(withPart({ qty: 1e16 }))).not.toBeNull());
   it('accepts array slots, as before', () => expect(parseInventory(withTop({ slots: [] }))).not.toBeNull());
   it('keeps the last of duplicate ids', () => {
     const file = sample();

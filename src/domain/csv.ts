@@ -1,13 +1,14 @@
 import type { Inventory } from './schema';
 import { spareCount } from './math';
 import { familyName, findSystem } from './systems';
+import { toText } from './text';
 
 const HEADER = ['Record', 'Name', 'Generation', 'Type or system', 'Quantity', 'Spare', 'Brand',
   'Condition', 'Paid each', 'Value each', 'Parts', 'Notes'];
 
 /** Quotes a cell, and prefixes anything a spreadsheet would treat as a formula. */
 function cell(value: unknown): string {
-  let text = String(value ?? '');
+  let text = toText(value);
   if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
   return `"${text.replace(/"/g, '""')}"`;
 }

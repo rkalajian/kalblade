@@ -1,6 +1,7 @@
 import { createId, deleteGear, saveGear } from '../../domain/mutations';
 import type { Gear } from '../../domain/schema';
 import { ACCESSORY_CATEGORIES, families, familyName } from '../../domain/systems';
+import { toText } from '../../domain/text';
 import { DetailsFields, detailsDraft, toDetails } from '../forms/details';
 import { Options } from '../forms/Options';
 import { RecordForm, type FormProps } from '../forms/RecordForm';
@@ -13,7 +14,7 @@ export function GearForm({ kind, inventory, record, defaultFamily, onSubmit, onC
   const { draft, bind } = useDraft(() => ({
     ...detailsDraft(record),
     name: record?.name ?? '',
-    cat: record?.cat ?? (isStadium ? '' : ACCESSORY_CATEGORIES[0]),
+    cat: toText(record?.cat ?? (isStadium ? '' : ACCESSORY_CATEGORIES[0])),
     fam: record?.fam ?? defaultFamily,
     qty: String(record?.qty ?? 1),
   }));

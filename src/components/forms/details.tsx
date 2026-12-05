@@ -1,6 +1,7 @@
 import { toAmount } from '../../domain/math';
 import type { Details } from '../../domain/mutations';
 import { BRANDS, CONDITIONS } from '../../domain/systems';
+import { toText } from '../../domain/text';
 import { Field } from '../ui/Field';
 import { Options } from './Options';
 
@@ -11,11 +12,11 @@ export type DetailsDraft = { brand: string; condition: string; paid: string; val
 type Stored = { brand?: string; condition?: string; paid?: unknown; value?: unknown; notes?: string };
 
 export const detailsDraft = (record?: Stored): DetailsDraft => ({
-  brand: record?.brand ?? BRANDS[0],
-  condition: record?.condition || 'Used',
+  brand: toText(record?.brand ?? BRANDS[0]),
+  condition: toText(record?.condition || 'Used'),
   paid: String(record?.paid ?? ''),
   value: String(record?.value ?? ''),
-  notes: record?.notes ?? '',
+  notes: toText(record?.notes),
 });
 
 export const toDetails = (d: DetailsDraft): Details => ({
