@@ -1,12 +1,21 @@
 # Beyblade Inventory
 
 Tracks Beyblades, parts, stadiums and accessories. Each user signs in with GitHub and picks a
-private repository. The collection is saved there as `beyblade-inventory.json`, one commit per change.
+private repository. The collection is saved there as `beyblade-inventory.json`, one commit per
+change. There is no database.
 
-Built with Astro, React and Tailwind 4, hosted on Netlify.
+Live site: <https://kalblade.netlify.app>
+
+## Features
+- Beyblades built from parts, with spare counts worked out for you.
+- Built-in layouts from the original plastic generation to Beyblade X, plus your own custom systems.
+- Estimated value and amount paid, priced per part or per whole Beyblade.
+- Search and filter by generation.
+- CSV export, backup download and restore.
 
 ## Develop
-Needs the Node version in `.nvmrc` (or any version allowed by `engines` in `package.json`).
+Built with Astro, React, Tailwind 4 and TypeScript. Needs the Node version in `.nvmrc` (or any
+version allowed by `engines` in `package.json`).
 
 ```
 npm install
@@ -19,14 +28,24 @@ npm run build    # production build in dist/
 For sign-in while developing, put the four variables from step 3 in a `.env` file (ignored by
 Git) and add `http://localhost:4321/api/callback` as a callback URL in your GitHub App.
 
+| Folder | Contents |
+| --- | --- |
+| `src/domain/` | Inventory rules in plain TypeScript, shared by browser and server |
+| `src/server/` | GitHub sign-in, sessions and repository storage |
+| `src/hooks/`, `src/components/` | The React interface |
+| `src/pages/` | The Astro page and the `/api/*` endpoint |
+| `tests/` | Vitest tests |
+
 ## 1. Create the Netlify site
 Import this repository into Netlify; `netlify.toml` holds the build settings. Note your site URL.
+Pushes to `main` deploy to production, and pull requests get a deploy preview.
 
 ## 2. Register a GitHub App
 GitHub > Settings > Developer settings > GitHub Apps > New GitHub App.
 
 - Homepage URL: your site URL
-- Callback URL: `https://YOUR-SITE/api/callback`
+- Callback URL: `https://YOUR-SITE/api/callback` (add one for each other address you sign in on,
+  such as a deploy preview or localhost)
 - Webhook: turn off "Active"
 - Repository permissions: **Contents: Read and write** (nothing else needs to be added)
 - Where can it be installed: "Any account" if other people will use it
@@ -59,3 +78,9 @@ Redeploy after setting them.
 - Netlify limits the size of a request to a function. Check the current limit in Netlify's docs
   if your collection grows very large.
 - "Download backup" and "Restore backup" work independently of GitHub.
+
+## Security
+- The GitHub token is kept in an encrypted, HttpOnly cookie and is never readable by page scripts.
+- A Content Security Policy allows only the site's own scripts, styles and fonts. Scripts that
+  Netlify injects into pages (such as its preview toolbar) can be blocked by it and show as
+  console errors.
