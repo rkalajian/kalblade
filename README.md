@@ -16,6 +16,9 @@ Live site: <https://kalblade.netlify.app>
 - Search, filters, CSV export, backup and restore.
 
 ## Using it
+The site has a [How to Use page](https://kalblade.netlify.app/how-to) (`src/pages/how-to.astro`).
+Keep it and this section in step.
+
 **Beyblades and parts.** Choose Add Beyblade, pick a system and name its parts. A new name is added
 to Parts for you; a matching spare is used first. A slot can also be left empty or marked as built
 into another part. Deleting a Beyblade takes it apart and keeps its parts as spares.
