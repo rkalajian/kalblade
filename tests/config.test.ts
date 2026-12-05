@@ -9,3 +9,10 @@ describe('page security policy', () => {
     expect(csp.directives).toContain("frame-ancestors 'none'");
   });
 });
+
+describe('page images', () => {
+  it('allows photo previews made in the browser', () => {
+    const csp = config.security!.csp as { directives: string[] };
+    expect(csp.directives).toContain("img-src 'self' blob:");
+  });
+});

@@ -33,6 +33,8 @@ Mutations are pure functions returning `{ ok, inventory }` or `{ ok: false, erro
 - A part's `qty` includes copies installed in tops; spare counts are derived, never stored.
 - A top's own `paid`/`value` replaces the sum of its parts; `topSum`, `totalOf` and `unpricedCount` depend on this.
 - `ownerId` on tops, parts and gear points at `people`. That list was added later: `parseInventory` defaults it and drops bad entries rather than refusing the file. Value follows the owner of the record that carries it (a priced top, otherwise each part).
+- A Beyblade's owner owns its parts: `settleOwners` splits a part record per owner and runs on load, save and restore.
+- Photos are JPEG files at `images/<id>.jpg`; records hold `{ id, alt }`. Upload before saving the record and delete only after, so a record never points at a missing file.
 - Money fields may be strings or missing in old files; read them through `toAmount`.
 
 ## Security constraints
@@ -40,7 +42,7 @@ Mutations are pure functions returning `{ ok, inventory }` or `{ ok: false, erro
 - Only private repositories: the list filters them and every read and write re-checks.
 - The GitHub token stays in an AES-256-GCM sealed, HttpOnly cookie. Cookie names and sealing format are shared with existing sessions.
 - Non-GET requests need a same-origin `Origin` header (Astro's own `checkOrigin` is off). New state-changing routes go below that check.
-- Astro generates the policy with script hashes (`security.csp`); For `/` Netlify serves that policy instead of the one in `netlify.toml`, so page directives belong in `astro.config.mjs`. No inline `style` attributes, no external style or font origins (fonts are self-hosted, and `assetsInlineLimit` is 0 to avoid `data:` URLs).
+- Astro generates the policy with script hashes (`security.csp`); For `/` Netlify serves that policy instead of the one in `netlify.toml`, so page directives belong in `astro.config.mjs`. `img-src` allows `blob:` for photo previews. No inline `style` attributes, no external style or font origins (fonts are self-hosted, and `assetsInlineLimit` is 0 to avoid `data:` URLs).
 - CSV cells go through `cell()` to block formula injection.
 
 ## Testing notes

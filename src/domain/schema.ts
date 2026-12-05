@@ -19,6 +19,8 @@ type Common = Extra & {
   notes?: string;
   /** Id of a person. */
   ownerId?: string;
+  /** Read through `photosOf`. */
+  photos?: unknown;
 };
 export type Part = Common & { fam: string; slot: string; color?: string; qty: number };
 export type Top = Common & { sys: string; spin?: string; slots: Record<string, string> };

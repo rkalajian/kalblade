@@ -11,15 +11,16 @@ import { Summary } from './layout/Summary';
 import { Tabs } from './layout/Tabs';
 import { PartList } from './parts/PartList';
 import { PeopleList } from './people/PeopleList';
+import { RepoContext } from './photos/RepoContext';
 import { SystemList } from './systems/SystemList';
 import { TABS, type TabId } from './tabs';
 import { EmptyState } from './ui/EmptyState';
 import { Skeleton } from './ui/Skeleton';
 
-type Props = { store: ReturnType<typeof useInventory>; onCommit: Commit };
+type Props = { repo: string; store: ReturnType<typeof useInventory>; onCommit: Commit };
 
 /** Summary, sections, cards and the open editor for one repository. */
-export function Workspace({ store, onCommit }: Props) {
+export function Workspace({ repo, store, onCommit }: Props) {
   const { inventory, state, saving } = store;
   const [tab, setTab] = useState<TabId>('tops');
   const [filter, setFilter] = useState<Filter>({ query: '', family: '' });
@@ -36,7 +37,7 @@ export function Workspace({ store, onCommit }: Props) {
   const list = { inventory, filter: active };
 
   return (
-    <>
+    <RepoContext value={repo}>
       <Summary inventory={inventory} owner={active.owner} />
       <Tabs active={tab} onChange={setTab} />
       <FilterBar
@@ -73,6 +74,6 @@ export function Workspace({ store, onCommit }: Props) {
           onClose={() => setEditing(null)}
         />
       )}
-    </>
+    </RepoContext>
   );
 }

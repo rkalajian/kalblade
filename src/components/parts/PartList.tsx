@@ -19,6 +19,7 @@ export function PartList({ inventory, filter, onEdit }: Props) {
       {filterParts(inventory, filter).map((part) => (
         <Card
           priced
+          record={part}
           key={part.id}
           title={part.name}
           meta={[part.ownerId && `Owner: ${personName(inventory, part.ownerId)}`, familyName(part.fam), part.slot, part.color, part.brand, part.condition]}

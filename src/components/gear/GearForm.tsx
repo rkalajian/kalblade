@@ -6,6 +6,8 @@ import { DetailsFields, detailsDraft, toDetails } from '../forms/details';
 import { Options } from '../forms/Options';
 import { RecordForm, type FormProps } from '../forms/RecordForm';
 import { useDraft } from '../forms/useDraft';
+import { PhotoField } from '../photos/PhotoField';
+import { usePhotoDraft } from '../photos/usePhotoDraft';
 import { Field, FieldGrid } from '../ui/Field';
 import type { GearKind } from './GearList';
 
@@ -23,13 +25,15 @@ export function GearForm({ kind, inventory, record, defaultFamily, defaultOwner,
     ...families(inventory).map((f): [string, string] => [f, familyName(f)]),
   ];
 
+  const photos = usePhotoDraft(record);
+
   return (
     <RecordForm
       title={`${record ? 'Edit' : 'Add'} ${kind}`}
       name={draft.name}
-      onSubmit={onSubmit}
+      onSubmit={photos.submitWith(onSubmit)}
       onClose={onClose}
-      onSave={(inv) => saveGear(inv, { ...draft, ...toDetails(draft), kind, id: record?.id, qty: Number(draft.qty) }, createId)}
+      onSave={(inv) => saveGear(inv, { ...draft, ...toDetails(draft), photos: photos.value, kind, id: record?.id, qty: Number(draft.qty) }, createId)}
       onDelete={record && ((inv) => deleteGear(inv, record.id))}
     >
       <FieldGrid>
@@ -43,6 +47,7 @@ export function GearForm({ kind, inventory, record, defaultFamily, defaultOwner,
         <Field label="How many you own"><input type="number" min={1} step={1} required {...bind('qty')} /></Field>
         <DetailsFields people={inventory.people} bind={bind} suffix=" each" />
       </FieldGrid>
+      <PhotoField photos={photos} />
     </RecordForm>
   );
 }

@@ -2,6 +2,7 @@ import { requireEnv } from './config';
 import { HttpError } from './errors';
 import { githubJson, listRepositories } from './github';
 import { clearSessionCookie, finishLogin, requireSession, startLogin } from './oauth';
+import { deletePhoto, readPhoto, writePhoto } from './photos';
 import { readInventory, writeInventory } from './storage';
 
 const baseHeaders = () => new Headers({
@@ -52,6 +53,17 @@ export async function handleApi(request: Request): Promise<Response> {
         return json(await readInventory(session, url));
       case 'PUT /api/data':
         return json(await writeInventory(session, url, request));
+      case 'GET /api/photo': {
+        const bytes = await readPhoto(session, url);
+        headers.set('content-type', 'image/jpeg');
+        // A photo never changes under its id. Private, and short enough to matter little after sign-out.
+        headers.set('cache-control', 'private, max-age=3600');
+        return new Response(bytes, { headers });
+      }
+      case 'PUT /api/photo':
+        return json(await writePhoto(session, url, request));
+      case 'DELETE /api/photo':
+        return json(await deletePhoto(session, url));
       default:
         throw new HttpError(404, 'Not found.');
     }

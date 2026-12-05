@@ -20,6 +20,7 @@ export function GearList({ kind, inventory, filter, onEdit }: Props) {
       {filterGear(inventory, kind, filter).map((gear) => (
         <Card
           priced
+          record={gear}
           key={gear.id}
           title={gear.name}
           meta={[gear.ownerId && `Owner: ${personName(inventory, gear.ownerId)}`, gear.cat, familyName(gear.fam), gear.brand, gear.condition]}

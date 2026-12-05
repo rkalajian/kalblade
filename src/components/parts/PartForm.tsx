@@ -7,6 +7,8 @@ import { DetailsFields, detailsDraft, toDetails } from '../forms/details';
 import { Options } from '../forms/Options';
 import { RecordForm, type FormProps } from '../forms/RecordForm';
 import { useDraft } from '../forms/useDraft';
+import { PhotoField } from '../photos/PhotoField';
+import { usePhotoDraft } from '../photos/usePhotoDraft';
 import { Field, FieldGrid, Hint } from '../ui/Field';
 
 export function PartForm({ inventory, record, defaultFamily, defaultOwner, onSubmit, onClose }: FormProps<Part>) {
@@ -24,13 +26,15 @@ export function PartForm({ inventory, record, defaultFamily, defaultOwner, onSub
   const locked = !!record && usedCount(inventory, record.id) > 0;
   const familyOptions = families(inventory).map((f): [string, string] => [f, familyName(f)]);
 
+  const photos = usePhotoDraft(record);
+
   return (
     <RecordForm
       title={record ? 'Edit part' : 'Add part'}
       name={draft.name}
-      onSubmit={onSubmit}
+      onSubmit={photos.submitWith(onSubmit)}
       onClose={onClose}
-      onSave={(inv) => savePart(inv, { ...draft, ...toDetails(draft), id: record?.id, qty: Number(draft.qty) }, createId)}
+      onSave={(inv) => savePart(inv, { ...draft, ...toDetails(draft), photos: photos.value, id: record?.id, qty: Number(draft.qty) }, createId)}
       onDelete={record && ((inv) => deletePart(inv, record.id))}
     >
       {locked && <Hint>This part is in a Beyblade, so its generation and type are locked.</Hint>}
@@ -57,6 +61,7 @@ export function PartForm({ inventory, record, defaultFamily, defaultOwner, onSub
         <Field label="How many you own"><input type="number" min={1} step={1} required {...bind('qty')} /></Field>
         <DetailsFields people={inventory.people} bind={bind} suffix=" each" />
       </FieldGrid>
+      <PhotoField photos={photos} />
     </RecordForm>
   );
 }
