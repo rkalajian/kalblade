@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Identity: a parts-bin ledger. Accent red, steel blue, squared display type. */
+@theme {
+  --color-bg: #eef1f5;
+  --color-panel: #ffffff;
+  --color-ink: #141b2b;
+  --color-muted: #5a6478;
+  --color-line: #d3d9e4;
+  --color-accent: #c8321f;
+  --color-steel: #1f4e8c;
+
+  --font-display: "Chakra Petch", sans-serif;
+  --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
+
+  --animate-rise: rise 180ms ease-out;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(0.5rem); }
+  }
+}
+
+:root { color-scheme: light; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-bg: #0f1420;
+    --color-panel: #19202f;
+    --color-ink: #e8ecf4;
+    --color-muted: #9aa5ba;
+    --color-line: #2e384d;
+    --color-accent: #ff6a52;
+    --color-steel: #7fb0f0;
+  }
+}
+
+@layer base {
+  body { @apply bg-bg font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display text-balance; }
+  input:not([type="file"]), select, textarea {
+    @apply min-h-10 w-full min-w-0 rounded-md border border-line bg-panel px-3 py-2 disabled:opacity-60;
+  }
+  button:not(:disabled), select:not(:disabled) { @apply cursor-pointer; }
+  :focus-visible { @apply outline-3 outline-offset-2 outline-steel; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::backdrop { animation: none !important; transition: none !important; }
+  }
+}

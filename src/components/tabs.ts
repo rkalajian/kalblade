@@ -1,0 +1,9 @@
+export const TABS = [
+  { id: 'tops', label: 'Beyblades', add: 'Add Beyblade' },
+  { id: 'parts', label: 'Parts', add: 'Add part' },
+  { id: 'stadium', label: 'Stadiums', add: 'Add stadium' },
+  { id: 'accessory', label: 'Accessories', add: 'Add accessory' },
+  { id: 'systems', label: 'Systems', add: 'Add system' },
+] as const;
+
+export type TabId = (typeof TABS)[number]['id'];

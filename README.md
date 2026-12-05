@@ -1,12 +1,26 @@
 # Beyblade Inventory
 
 Tracks Beyblades, parts, stadiums and accessories. Each user signs in with GitHub and picks a
-repository. The collection is saved there as `beyblade-inventory.json`, one commit per change.
+private repository. The collection is saved there as `beyblade-inventory.json`, one commit per change.
+
+Built with Astro, React and Tailwind 4, hosted on Netlify.
+
+## Develop
+Needs the Node version in `.nvmrc` (or any version allowed by `engines` in `package.json`).
+
+```
+npm install
+npm run dev      # http://localhost:4321
+npm test         # all tests
+npm run check    # type check
+npm run build    # production build in dist/
+```
+
+For sign-in while developing, put the four variables from step 3 in a `.env` file (ignored by
+Git) and add `http://localhost:4321/api/callback` as a callback URL in your GitHub App.
 
 ## 1. Create the Netlify site
-Put this folder in its own Git repository and import it into Netlify, or run
-`netlify deploy --prod` from the folder with the Netlify CLI. Dragging only `public/` into
-Netlify will not work, because the login function would be missing. Note your site URL.
+Import this repository into Netlify; `netlify.toml` holds the build settings. Note your site URL.
 
 ## 2. Register a GitHub App
 GitHub > Settings > Developer settings > GitHub Apps > New GitHub App.
@@ -31,7 +45,8 @@ public URL, `github.com/apps/SLUG`).
 Redeploy after setting them.
 
 ## 4. Each user
-1. Create a repository for the inventory. Make it private, and initialize it with a README.
+1. Create a **private** repository for the inventory and initialize it with a README. Public
+   repositories are not listed, and the server refuses to read or write them.
 2. Open the site and sign in with GitHub.
 3. Choose "Add or remove repositories", install the app on that repository only, then reload.
 4. Pick the repository from the list.
