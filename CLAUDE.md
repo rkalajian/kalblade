@@ -32,6 +32,7 @@ Mutations are pure functions returning `{ ok, inventory }` or `{ ok: false, erro
 - A top's `slots` maps **slot name** to part id, or `'__na'` (built into another part). Renaming a built-in system id or slot name orphans saved data.
 - A part's `qty` includes copies installed in tops; spare counts are derived, never stored.
 - A top's own `paid`/`value` replaces the sum of its parts; `topSum`, `totalOf` and `unpricedCount` depend on this.
+- `ownerId` on tops, parts and gear points at `people`. That list was added later: `parseInventory` defaults it and drops bad entries rather than refusing the file. Value follows the owner of the record that carries it (a priced top, otherwise each part).
 - Money fields may be strings or missing in old files; read them through `toAmount`.
 
 ## Security constraints

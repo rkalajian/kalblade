@@ -1,10 +1,11 @@
 import type { Inventory } from './schema';
 import { spareCount } from './math';
+import { personName } from './people';
 import { familyName, findSystem } from './systems';
 import { toText } from './text';
 
 const HEADER = ['Record', 'Name', 'Generation', 'Type or system', 'Quantity', 'Spare', 'Brand',
-  'Condition', 'Paid each', 'Value each', 'Parts', 'Notes'];
+  'Condition', 'Paid each', 'Value each', 'Parts', 'Notes', 'Owner'];
 
 /** Quotes a cell, and prefixes anything a spreadsheet would treat as a formula. */
 function cell(value: unknown): string {
@@ -19,11 +20,11 @@ export function toCsv(inv: Inventory): string {
     const system = findSystem(inv, t.sys);
     const parts = Object.entries(t.slots).map(([slot, id]) => `${slot}: ${partName(id)}`).join('; ');
     return ['Beyblade (built from Parts rows)', t.name, familyName(system?.fam), system?.name, 1, '',
-      t.brand, t.condition, t.paid, t.value, parts, t.notes];
+      t.brand, t.condition, t.paid, t.value, parts, t.notes, personName(inv, t.ownerId)];
   });
   const parts = inv.parts.map((p) => ['Part', p.name, familyName(p.fam), p.slot, p.qty, spareCount(inv, p),
-    p.brand, p.condition, p.paid, p.value, '', p.notes]);
+    p.brand, p.condition, p.paid, p.value, '', p.notes, personName(inv, p.ownerId)]);
   const gear = inv.gear.map((g) => [g.kind, g.name, familyName(g.fam), g.cat, g.qty, '',
-    g.brand, g.condition, g.paid, g.value, '', g.notes]);
+    g.brand, g.condition, g.paid, g.value, '', g.notes, personName(inv, g.ownerId)]);
   return [HEADER, ...tops, ...parts, ...gear].map((row) => row.map(cell).join(',')).join('\r\n');
 }

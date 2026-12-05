@@ -1,5 +1,6 @@
 import { formatMoney } from '../../domain/math';
 import type { Gear, Inventory } from '../../domain/schema';
+import { personName } from '../../domain/people';
 import { filterGear, type Filter } from '../../domain/search';
 import { familyName } from '../../domain/systems';
 import { Card, EditFooter } from '../ui/Card';
@@ -21,7 +22,7 @@ export function GearList({ kind, inventory, filter, onEdit }: Props) {
           priced
           key={gear.id}
           title={gear.name}
-          meta={[gear.cat, familyName(gear.fam), gear.brand, gear.condition]}
+          meta={[gear.ownerId && `Owner: ${personName(inventory, gear.ownerId)}`, gear.cat, familyName(gear.fam), gear.brand, gear.condition]}
           notes={gear.notes}
           footer={<EditFooter label={`Value each ${formatMoney(gear.value)}`} name={gear.name} onEdit={() => onEdit(gear)} />}
         >

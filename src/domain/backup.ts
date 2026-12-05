@@ -18,6 +18,7 @@ export function mergeBackup(inv: Inventory, backup: Inventory): { inventory: Inv
     tops: upsertAll(inv.tops, backup.tops),
     gear: upsertAll(inv.gear, backup.gear),
     systems: upsertAll(inv.systems, backup.systems),
+    people: upsertAll(inv.people, backup.people),
   };
   const count = Object.values(backup).reduce((n, list) => n + list.length, 0);
   return { inventory, count };

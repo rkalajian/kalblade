@@ -48,7 +48,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Parts' }));
     expect(screen.getByText('Own 3, 1 spare. In: First, Second')).toBeTruthy();
     await user.type(screen.getByRole('searchbox'), 'zzz');
-    expect(screen.getByText('Nothing matches. Clear the search or choose All generations.')).toBeTruthy();
+    expect(screen.getByText('Nothing matches. Clear the search or filters.')).toBeTruthy();
   });
   it('renders a Beyblade whose system and part are missing', async () => {
     const data = sample();

@@ -1,18 +1,21 @@
 import { NOT_APPLICABLE, type Inventory, type Part, type SystemSlot } from './schema';
 import { upsert } from './collections';
 import { spareCount, usedCount } from './math';
+import { ownedCount } from './people';
 import { findSystem } from './systems';
 
 /* Every change is a pure function: it returns a new inventory or a message for the user. */
 
 export type Result = { ok: true; inventory: Inventory } | { ok: false; error: string };
-export type Details = { brand: string; condition: string; paid: number | null; value: number | null; notes: string };
+export type Details = { brand: string; condition: string; paid: number | null; value: number | null; notes: string; ownerId: string };
 export type PartInput = Details & { id?: string; name: string; fam: string; slot: string; color: string; qty: number };
 /** `choice` is '' for nothing, a part id, NEW_PART or NOT_APPLICABLE. */
 export type SlotPick = { slot: string; choice: string; newName: string };
 export type TopInput = Details & { id?: string; name: string; sys: string; spin: string; picks: SlotPick[] };
 export type GearInput = Details & { id?: string; kind: 'stadium' | 'accessory'; name: string; cat: string; fam: string; qty: number };
 export type SystemInput = { id?: string; name: string; fam: string; slotsText: string };
+
+export type PersonInput = { id?: string; name: string };
 
 export const NEW_PART = '__new';
 
@@ -29,6 +32,7 @@ const details = (d: Details): Details => ({
   paid: d.paid,
   value: d.value,
   notes: d.notes.trim(),
+  ownerId: d.ownerId,
 });
 
 export function savePart(inv: Inventory, input: PartInput, newId: () => string): Result {
@@ -83,7 +87,8 @@ export function saveTop(inv: Inventory, input: TopInput, newId: () => string): R
     const typed = pick.newName.trim();
     const matches = parts.filter(
       (p) => p.fam === system.fam && p.slot === pick.slot
-        && p.name.toLowerCase() === typed.toLowerCase() && p.brand === common.brand,
+        && p.name.toLowerCase() === typed.toLowerCase() && p.brand === common.brand
+        && (p.ownerId ?? '') === common.ownerId,
     );
     let part = matches.find((p) => spareCount({ ...inv, parts }, p, input.id) > 0);
     if (!part) {
@@ -91,7 +96,7 @@ export function saveTop(inv: Inventory, input: TopInput, newId: () => string): R
       part = first
         ? { ...first, qty: first.qty + 1 }
         : { id: newId(), name: typed, fam: system.fam, slot: pick.slot, color: '', qty: 1,
-            brand: common.brand, condition: common.condition, paid: null, value: null, notes: '' };
+            brand: common.brand, condition: common.condition, paid: null, value: null, notes: '', ownerId: common.ownerId };
       parts = upsert(parts, part);
     }
     slots[pick.slot] = part.id;
@@ -143,6 +148,20 @@ export function saveSystem(inv: Inventory, input: SystemInput, newId: () => stri
   const existing = inv.systems.find((s) => s.id === input.id);
   const record = { ...existing, id: existing?.id ?? newId(), name, fam, slots };
   return success({ ...inv, systems: upsert(inv.systems, record) });
+}
+
+export function savePerson(inv: Inventory, input: PersonInput, newId: () => string): Result {
+  const name = input.name.trim();
+  if (!name) return failure('Enter a name.');
+  if (inv.people.some((p) => p.id !== input.id && p.name.toLowerCase() === name.toLowerCase()))
+    return failure('That name is already in the list.');
+  const existing = inv.people.find((p) => p.id === input.id);
+  return success({ ...inv, people: upsert(inv.people, { ...existing, id: existing?.id ?? newId(), name }) });
+}
+
+export function deletePerson(inv: Inventory, id: string): Result {
+  if (ownedCount(inv, id)) return failure('This person owns items. Give those another owner first.');
+  return success({ ...inv, people: without(inv.people, id) });
 }
 
 export function deletePart(inv: Inventory, id: string): Result {

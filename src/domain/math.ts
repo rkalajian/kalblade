@@ -1,3 +1,4 @@
+import { ownedBy, type Owned } from './people';
 import type { Inventory, Part, Top } from './schema';
 
 export type MoneyKey = 'paid' | 'value';
@@ -35,18 +36,23 @@ function uncovered(inv: Inventory, part: Part, key: MoneyKey): number {
   return Math.max(0, part.qty - copiesIn(priced, part.id));
 }
 
-export function totalOf(inv: Inventory, key: MoneyKey): number {
-  const parts = inv.parts.reduce((s, p) => s + (toAmount(p[key]) ?? 0) * uncovered(inv, p, key), 0);
-  const tops = inv.tops.reduce((s, t) => s + (toAmount(t[key]) ?? 0), 0);
-  const gear = inv.gear.reduce((s, g) => s + (toAmount(g[key]) ?? 0) * g.qty, 0);
+type Counted = (record: Owned) => boolean;
+const everything: Counted = () => true;
+
+/** `counted` narrows which records add up; coverage by priced Beyblades still looks at all of them. */
+export function totalOf(inv: Inventory, key: MoneyKey, counted: Counted = everything): number {
+  const parts = inv.parts.filter(counted)
+    .reduce((s, p) => s + (toAmount(p[key]) ?? 0) * uncovered(inv, p, key), 0);
+  const tops = inv.tops.filter(counted).reduce((s, t) => s + (toAmount(t[key]) ?? 0), 0);
+  const gear = inv.gear.filter(counted).reduce((s, g) => s + (toAmount(g[key]) ?? 0) * g.qty, 0);
   return parts + tops + gear;
 }
 
-export function unpricedCount(inv: Inventory): number {
-  const parts = inv.parts
+export function unpricedCount(inv: Inventory, counted: Counted = everything): number {
+  const parts = inv.parts.filter(counted)
     .filter((p) => toAmount(p.value) === null)
     .reduce((n, p) => n + uncovered(inv, p, 'value'), 0);
-  const gear = inv.gear.filter((g) => toAmount(g.value) === null).reduce((n, g) => n + g.qty, 0);
+  const gear = inv.gear.filter(counted).filter((g) => toAmount(g.value) === null).reduce((n, g) => n + g.qty, 0);
   return parts + gear;
 }
 
@@ -57,16 +63,18 @@ export function formatMoney(v: unknown): string {
     : '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-export function summarize(inv: Inventory): { value: string; label: string }[] {
-  const gearCount = (kind: string) => inv.gear.filter((g) => g.kind === kind).reduce((n, g) => n + g.qty, 0);
-  const spares = inv.parts.reduce((n, p) => n + Math.max(0, spareCount(inv, p)), 0);
+export function summarize(inv: Inventory, owner = ''): { value: string; label: string }[] {
+  const counted = ownedBy(owner);
+  const gearCount = (kind: string) =>
+    inv.gear.filter(counted).filter((g) => g.kind === kind).reduce((n, g) => n + g.qty, 0);
+  const spares = inv.parts.filter(counted).reduce((n, p) => n + Math.max(0, spareCount(inv, p)), 0);
   return [
-    { value: String(inv.tops.length), label: 'built Beyblades' },
+    { value: String(inv.tops.filter(counted).length), label: 'built Beyblades' },
     { value: String(spares), label: 'spare parts' },
     { value: String(gearCount('stadium')), label: 'stadiums' },
     { value: String(gearCount('accessory')), label: 'accessories' },
-    { value: formatMoney(totalOf(inv, 'value')), label: 'estimated value' },
-    { value: formatMoney(totalOf(inv, 'paid')), label: 'paid' },
-    { value: String(unpricedCount(inv)), label: 'items with no value' },
+    { value: formatMoney(totalOf(inv, 'value', counted)), label: 'estimated value' },
+    { value: formatMoney(totalOf(inv, 'paid', counted)), label: 'paid' },
+    { value: String(unpricedCount(inv, counted)), label: 'items with no value' },
   ];
 }

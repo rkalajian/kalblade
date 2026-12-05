@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NO_OWNER } from '../domain/people';
 import type { Filter } from '../domain/search';
 import { families } from '../domain/systems';
 import type { Commit, useInventory } from '../hooks/useInventory';
@@ -9,6 +10,7 @@ import { FilterBar } from './layout/FilterBar';
 import { Summary } from './layout/Summary';
 import { Tabs } from './layout/Tabs';
 import { PartList } from './parts/PartList';
+import { PeopleList } from './people/PeopleList';
 import { SystemList } from './systems/SystemList';
 import { TABS, type TabId } from './tabs';
 import { EmptyState } from './ui/EmptyState';
@@ -24,16 +26,23 @@ export function Workspace({ store, onCommit }: Props) {
   const [editing, setEditing] = useState<Editing | null>(null);
 
   const known = families(inventory);
-  const active: Filter = { ...filter, family: known.includes(filter.family) ? filter.family : '' };
+  const owners = inventory.people.length ? [NO_OWNER, ...inventory.people.map((p) => p.id)] : [];
+  // A choice that has gone, such as after switching repository, falls back to everything.
+  const active: Filter = {
+    ...filter,
+    family: known.includes(filter.family) ? filter.family : '',
+    owner: filter.owner && owners.includes(filter.owner) ? filter.owner : '',
+  };
   const list = { inventory, filter: active };
 
   return (
     <>
-      <Summary inventory={inventory} />
+      <Summary inventory={inventory} owner={active.owner} />
       <Tabs active={tab} onChange={setTab} />
       <FilterBar
         filter={active}
         families={known}
+        people={inventory.people}
         addLabel={TABS.find((t) => t.id === tab)!.add}
         canAdd={state === 'ready' && !saving}
         onChange={setFilter}
@@ -50,6 +59,7 @@ export function Workspace({ store, onCommit }: Props) {
               <GearList kind={tab} {...list} onEdit={(record) => setEditing({ tab, record })} />
             )}
             {tab === 'systems' && <SystemList {...list} onEdit={(record) => setEditing({ tab, record })} />}
+            {tab === 'people' && <PeopleList {...list} onEdit={(record) => setEditing({ tab, record })} />}
           </>
         )}
       </main>
@@ -58,6 +68,7 @@ export function Workspace({ store, onCommit }: Props) {
           editing={editing}
           inventory={inventory}
           defaultFamily={active.family}
+          defaultOwner={active.owner === NO_OWNER ? '' : active.owner ?? ''}
           onSubmit={onCommit}
           onClose={() => setEditing(null)}
         />

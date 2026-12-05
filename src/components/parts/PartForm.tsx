@@ -9,11 +9,11 @@ import { RecordForm, type FormProps } from '../forms/RecordForm';
 import { useDraft } from '../forms/useDraft';
 import { Field, FieldGrid, Hint } from '../ui/Field';
 
-export function PartForm({ inventory, record, defaultFamily, onSubmit, onClose }: FormProps<Part>) {
+export function PartForm({ inventory, record, defaultFamily, defaultOwner, onSubmit, onClose }: FormProps<Part>) {
   const { draft, setDraft, bind } = useDraft(() => {
     const fam = record?.fam || defaultFamily || 'X';
     return {
-      ...detailsDraft(record),
+      ...detailsDraft(record, defaultOwner),
       name: record?.name ?? '',
       fam,
       slot: record?.slot || slotsInFamily(inventory, fam)[0] || '',
@@ -55,7 +55,7 @@ export function PartForm({ inventory, record, defaultFamily, onSubmit, onClose }
         </Field>
         <Field label="Color or variant"><input {...bind('color')} /></Field>
         <Field label="How many you own"><input type="number" min={1} step={1} required {...bind('qty')} /></Field>
-        <DetailsFields bind={bind} suffix=" each" />
+        <DetailsFields people={inventory.people} bind={bind} suffix=" each" />
       </FieldGrid>
     </RecordForm>
   );

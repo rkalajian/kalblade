@@ -1,7 +1,7 @@
 import { Children, type ReactNode } from 'react';
 import { EmptyState } from './EmptyState';
 
-const NO_MATCH = 'Nothing matches. Clear the search or choose All generations.';
+const NO_MATCH = 'Nothing matches. Clear the search or filters.';
 
 type Props = { total: number; empty: string; children: ReactNode };
 

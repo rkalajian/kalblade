@@ -1,8 +1,9 @@
-import type { Gear, Part, System, Top } from '../domain/schema';
+import type { Gear, Part, Person, System, Top } from '../domain/schema';
 import { TopForm } from './beyblades/TopForm';
 import type { FormProps } from './forms/RecordForm';
 import { GearForm } from './gear/GearForm';
 import { PartForm } from './parts/PartForm';
+import { PersonForm } from './people/PersonForm';
 import { SystemForm } from './systems/SystemForm';
 
 /** What is being added or edited. No record means a new one. */
@@ -10,7 +11,8 @@ export type Editing =
   | { tab: 'tops'; record?: Top }
   | { tab: 'parts'; record?: Part }
   | { tab: 'stadium' | 'accessory'; record?: Gear }
-  | { tab: 'systems'; record?: System };
+  | { tab: 'systems'; record?: System }
+  | { tab: 'people'; record?: Person };
 
 export function Editor({ editing, ...props }: Omit<FormProps<never>, 'record'> & { editing: Editing }) {
   switch (editing.tab) {
@@ -20,6 +22,8 @@ export function Editor({ editing, ...props }: Omit<FormProps<never>, 'record'> &
       return <PartForm {...props} record={editing.record} />;
     case 'systems':
       return <SystemForm {...props} record={editing.record} />;
+    case 'people':
+      return <PersonForm {...props} record={editing.record} />;
     default:
       return <GearForm {...props} kind={editing.tab} record={editing.record} />;
   }

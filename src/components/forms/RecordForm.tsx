@@ -11,6 +11,8 @@ export type FormProps<T> = {
   inventory: Inventory;
   record?: T;
   defaultFamily: string;
+  /** Person id given to new records, or empty. */
+  defaultOwner: string;
   onSubmit: Commit;
   onClose: () => void;
 };
