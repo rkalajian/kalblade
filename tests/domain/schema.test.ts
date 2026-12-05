@@ -30,5 +30,5 @@ describe('policy compatibility', () => {
 
 describe('built-in systems', () => {
   it('keeps ids', () => expect(BUILTIN_SYSTEMS.map((s) => s.id)).toEqual(
-    ['pl', 'pleg', 'hms', 'mf', 'm4d', 'mzg', 'bs', 'bcz', 'bgt', 'bsk', 'bdb', 'bqd', 'bx', 'cx', 'cxx']));
+    ['pl', 'pleg', 'hms', 'mf', 'm4d', 'mzg', 'bs', 'bcz', 'bgt', 'bsk', 'bdb', 'bqd', 'bpro', 'bx', 'cx', 'cxx']));
 });
