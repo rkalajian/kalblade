@@ -1,4 +1,5 @@
 import { upsertAll } from './collections';
+import { settleOwners } from './ownership';
 import { parseInventory, type Inventory } from './schema';
 
 export const toBackup = (inv: Inventory): string => JSON.stringify(inv, null, 1);
@@ -21,5 +22,5 @@ export function mergeBackup(inv: Inventory, backup: Inventory): { inventory: Inv
     people: upsertAll(inv.people, backup.people),
   };
   const count = Object.values(backup).reduce((n, list) => n + list.length, 0);
-  return { inventory, count };
+  return { inventory: settleOwners(inventory), count };
 }

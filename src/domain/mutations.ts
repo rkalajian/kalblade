@@ -1,13 +1,15 @@
 import { NOT_APPLICABLE, type Inventory, type Part, type SystemSlot } from './schema';
 import { upsert } from './collections';
 import { spareCount, usedCount } from './math';
+import { settleOwners } from './ownership';
 import { ownedCount } from './people';
+import type { Photo } from './photos';
 import { findSystem } from './systems';
 
 /* Every change is a pure function: it returns a new inventory or a message for the user. */
 
 export type Result = { ok: true; inventory: Inventory } | { ok: false; error: string };
-export type Details = { brand: string; condition: string; paid: number | null; value: number | null; notes: string; ownerId: string };
+export type Details = { brand: string; condition: string; paid: number | null; value: number | null; notes: string; ownerId: string; photos?: Photo[] };
 export type PartInput = Details & { id?: string; name: string; fam: string; slot: string; color: string; qty: number };
 /** `choice` is '' for nothing, a part id, NEW_PART or NOT_APPLICABLE. */
 export type SlotPick = { slot: string; choice: string; newName: string };
@@ -33,6 +35,7 @@ const details = (d: Details): Details => ({
   value: d.value,
   notes: d.notes.trim(),
   ownerId: d.ownerId,
+  ...(d.photos && { photos: d.photos }),
 });
 
 export function savePart(inv: Inventory, input: PartInput, newId: () => string): Result {
@@ -43,6 +46,12 @@ export function savePart(inv: Inventory, input: PartInput, newId: () => string):
   if (!name) return failure('Enter a name.');
   if (!(qty >= 1)) return failure('Quantity must be at least 1.');
   if (qty < used) return failure(`${used} of these are in Beyblades. Take them out before lowering the quantity.`);
+  if (existing && (existing.ownerId ?? '') !== input.ownerId) {
+    const elsewhere = inv.tops
+      .filter((t) => t.ownerId && t.ownerId !== input.ownerId)
+      .reduce((n, t) => n + Object.values(t.slots).filter((id) => id === existing.id).length, 0);
+    if (elsewhere >= qty) return failure('Every copy is in a Beyblade with another owner. Change that Beyblade’s owner instead.');
+  }
   const record: Part = {
     ...existing,
     ...details(input),
@@ -54,7 +63,7 @@ export function savePart(inv: Inventory, input: PartInput, newId: () => string):
     color: input.color.trim(),
     qty,
   };
-  return success({ ...inv, parts: upsert(inv.parts, record) });
+  return success(settleOwners({ ...inv, parts: upsert(inv.parts, record) }));
 }
 
 export function saveTop(inv: Inventory, input: TopInput, newId: () => string): Result {
@@ -112,7 +121,7 @@ export function saveTop(inv: Inventory, input: TopInput, newId: () => string): R
   if (!input.picks.every(usable)) return failure('A chosen part is no longer spare. Pick another.');
 
   const record = { ...existing, ...common, id: existing?.id ?? newId(), name, sys: system.id, spin: input.spin, slots };
-  return success({ ...inv, parts, tops: upsert(inv.tops, record) });
+  return success(settleOwners({ ...inv, parts, tops: upsert(inv.tops, record) }));
 }
 
 export function saveGear(inv: Inventory, input: GearInput, newId: () => string): Result {

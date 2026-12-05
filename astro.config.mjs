@@ -17,7 +17,7 @@ export default defineConfig({
   security: {
     // The API router enforces the Origin header on every non-GET request.
     checkOrigin: false,
-    csp: { directives: ["default-src 'self'", "base-uri 'none'", "frame-ancestors 'none'"] },
+    csp: { directives: ["default-src 'self'", "img-src 'self' blob:", "base-uri 'none'", "frame-ancestors 'none'"] },
   },
   env: {
     schema: {

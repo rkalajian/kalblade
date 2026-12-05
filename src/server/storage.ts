@@ -6,9 +6,9 @@ import type { Session } from './session';
 /* The inventory is one JSON file in a private repository chosen by the user. */
 
 const FILE = 'beyblade-inventory.json';
-const WRITE_REFUSED = 'GitHub refused the write. Check that the app has Contents read and write access to this repository.';
+export const WRITE_REFUSED = 'GitHub refused the write. Check that the app has Contents read and write access to this repository.';
 
-function repositoryPaths(url: URL) {
+export function repositoryPaths(url: URL) {
   const [owner, name, extra] = (url.searchParams.get('repo') ?? '').split('/');
   const valid = (p?: string) => !!p && /^[A-Za-z0-9_.-]+$/.test(p) && p !== '.' && p !== '..';
   if (!valid(owner) || !valid(name) || extra !== undefined) throw new HttpError(400, 'Choose a repository.');
@@ -17,7 +17,7 @@ function repositoryPaths(url: URL) {
 }
 
 /** Collections are only ever read from or written to private repositories. */
-async function requirePrivate(session: Session, base: string, action: 'read' | 'write') {
+export async function requirePrivate(session: Session, base: string, action: 'read' | 'write') {
   const response = await github(session, base);
   if (response.status === 401) throw signInAgain();
   if (action === 'write' && (response.status === 403 || response.status === 404))

@@ -19,7 +19,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 const dataPath = (repo: string) => '/api/data?repo=' + encodeURIComponent(repo);
 
+const photoPath = (repo: string, id: string) =>
+  `/api/photo?repo=${encodeURIComponent(repo)}&id=${encodeURIComponent(id)}`;
+
 export const api = {
+  photoUrl: photoPath,
+  uploadPhoto: async (repo: string, id: string, picture: Blob) => {
+    await request(photoPath(repo, id), { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: picture });
+  },
+  deletePhoto: async (repo: string, id: string) => {
+    await request(photoPath(repo, id), { method: 'DELETE' });
+  },
   me: () => request<User>('/api/me'),
   repos: async () => (await request<{ repos: Repo[] }>('/api/repos')).repos,
   load: (repo: string) => request<{ data: unknown; sha: string | null }>(dataPath(repo)),

@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
+import { api } from '../../client/api';
+import { photosOf } from '../../domain/photos';
 import { soldPricesUrl } from '../../domain/market';
 import { toText } from '../../domain/text';
+import { useRepo } from '../photos/RepoContext';
 import { Button } from './Button';
 
 type Props = {
@@ -11,11 +14,23 @@ type Props = {
   children?: ReactNode;
   /** For things that can be bought and sold. */
   priced?: boolean;
+  /** A record whose first photo heads the card. */
+  record?: { photos?: unknown };
 };
 
-export function Card({ title, meta, notes, footer, children, priced }: Props) {
+export function Card({ title, meta, notes, footer, children, priced, record }: Props) {
+  const repo = useRepo();
+  const [photo] = photosOf(record);
   return (
     <article className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-4 wrap-anywhere">
+      {photo && (
+        <img
+          src={api.photoUrl(repo, photo.id)}
+          alt={photo.alt || `Photo of ${title}`}
+          loading="lazy"
+          className="aspect-4/3 w-full rounded object-contain"
+        />
+      )}
       <div>
         <h3 className="text-lg font-bold">{title}</h3>
         <p className="text-sm text-muted">{meta.filter(Boolean).join(' · ')}</p>

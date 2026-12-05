@@ -18,6 +18,7 @@ function TopCard({ inventory, top, onEdit }: { inventory: Inventory; top: Top; o
   return (
     <Card
       priced
+      record={top}
       title={top.name}
       meta={[top.ownerId && `Owner: ${personName(inventory, top.ownerId)}`, system?.name, top.brand, top.condition, !!top.spin && top.spin !== 'Unknown' && `${top.spin} spin`]}
       notes={top.notes}

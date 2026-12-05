@@ -5,6 +5,8 @@ import { DetailsFields, detailsDraft, toDetails } from '../forms/details';
 import { Options } from '../forms/Options';
 import { RecordForm, type FormProps } from '../forms/RecordForm';
 import { useDraft } from '../forms/useDraft';
+import { PhotoField } from '../photos/PhotoField';
+import { usePhotoDraft } from '../photos/usePhotoDraft';
 import { Field, FieldGrid, Hint } from '../ui/Field';
 import { initialPicks, NO_PICK, slotOptions } from './slotChoices';
 import { SlotField } from './SlotField';
@@ -33,14 +35,16 @@ export function TopForm({ inventory, record, defaultFamily, defaultOwner, onSubm
     setDraft((d) => ({ ...d, sys: id, picks: next ? initialPicks(next, record) : {} }));
   };
 
+  const photos = usePhotoDraft(record);
+
   return (
     <RecordForm
       title={record ? 'Edit Beyblade' : 'Add Beyblade'}
       name={draft.name}
-      onSubmit={onSubmit}
+      onSubmit={photos.submitWith(onSubmit)}
       onClose={onClose}
       onSave={(inv) => saveTop(inv, {
-        ...toDetails(draft),
+        ...toDetails(draft), photos: photos.value,
         id: record?.id,
         name: draft.name,
         sys: draft.sys,
@@ -63,6 +67,7 @@ export function TopForm({ inventory, record, defaultFamily, defaultOwner, onSubm
       </FieldGrid>
 
       <h3 className="text-lg font-bold">Parts</h3>
+      {inventory.people.length > 0 && <Hint>Whoever owns this Beyblade owns the parts in it.</Hint>}
       <Hint>
         {system
           ? 'Only spare parts are listed. A typed name uses a matching spare, or adds one to Parts.'
@@ -82,6 +87,7 @@ export function TopForm({ inventory, record, defaultFamily, defaultOwner, onSubm
 
       <Hint>Leave paid and value empty to add up the parts. Fill them in to price the whole top instead.</Hint>
       <FieldGrid><DetailsFields people={inventory.people} bind={bind} suffix=" for whole top" /></FieldGrid>
+      <PhotoField photos={photos} />
     </RecordForm>
   );
 }

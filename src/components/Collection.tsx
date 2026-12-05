@@ -77,7 +77,7 @@ export function Collection({ user, repos, error, onSignOut, onExpire }: Props) {
         onChoose={choose}
         onReload={reload}
       />
-      <Workspace store={store} onCommit={commit} />
+      <Workspace repo={repo} store={store} onCommit={commit} />
       <Toast message={toast} onDone={clearToast} />
     </>
   );

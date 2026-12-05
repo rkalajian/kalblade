@@ -11,7 +11,8 @@ Live site: <https://kalblade.netlify.app>
 - Built-in layouts from the original plastic generation to Beyblade X, including Burst Pro Series, plus your own custom systems.
 - Estimated value and amount paid, priced per part or per whole Beyblade.
 - "Check sold prices" on each item opens eBay's sold listings for its name, so you can set a value.
-- Add the people in your household on the People tab, give items an owner, and filter and total by person.
+- Add the people in your household on the People tab, give items an owner, and filter and total by person. Whoever owns a Beyblade owns its parts; copies with different owners are listed separately.
+- Up to four photos on each Beyblade, part, stadium or accessory, saved to `images/` in your repository.
 - Search and filter by generation.
 - CSV export, backup download and restore.
 
@@ -79,7 +80,9 @@ Redeploy after setting them.
   commits will block saving.
 - Netlify limits the size of a request to a function. Check the current limit in Netlify's docs
   if your collection grows very large.
-- "Download backup" and "Restore backup" work independently of GitHub.
+- "Download backup" and "Restore backup" work independently of GitHub. A backup refers to photos but
+  does not contain them; clone the repository for a full copy.
+- Removing a photo deletes the file, but it stays in the repository's Git history.
 
 ## Security
 - The GitHub token is kept in an encrypted, HttpOnly cookie and is never readable by page scripts.

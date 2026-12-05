@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../client/api';
 import type { Result } from '../domain/mutations';
+import { settleOwners } from '../domain/ownership';
 import { emptyInventory, parseInventory, type Inventory } from '../domain/schema';
 
 type Snapshot = {
@@ -33,7 +34,8 @@ function loaded(repo: string, data: unknown, sha: string | null): Snapshot {
     return { ...blank(repo), state: 'blocked', message };
   }
   const message = data === null ? 'No inventory file yet. It is created when you first save.' : '';
-  return { repo, inventory, sha, state: 'ready', message };
+  // Files saved before parts followed their Beyblade's owner are brought into line; the next save keeps it.
+  return { repo, inventory: settleOwners(inventory), sha, state: 'ready', message };
 }
 
 /** Loads one repository's inventory and saves each change as a commit. */
