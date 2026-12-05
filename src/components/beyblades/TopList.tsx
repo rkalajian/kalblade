@@ -1,4 +1,5 @@
 import { formatMoney, topSum } from '../../domain/math';
+import { personName } from '../../domain/people';
 import { NOT_APPLICABLE, type Inventory, type Top } from '../../domain/schema';
 import { filterTops, type Filter } from '../../domain/search';
 import { findSystem } from '../../domain/systems';
@@ -18,7 +19,7 @@ function TopCard({ inventory, top, onEdit }: { inventory: Inventory; top: Top; o
     <Card
       priced
       title={top.name}
-      meta={[system?.name, top.brand, top.condition, !!top.spin && top.spin !== 'Unknown' && `${top.spin} spin`]}
+      meta={[top.ownerId && `Owner: ${personName(inventory, top.ownerId)}`, system?.name, top.brand, top.condition, !!top.spin && top.spin !== 'Unknown' && `${top.spin} spin`]}
       notes={top.notes}
       footer={<EditFooter label={`Value ${formatMoney(topSum(inventory, top, 'value'))}`} name={top.name} onEdit={() => onEdit(top)} />}
     >

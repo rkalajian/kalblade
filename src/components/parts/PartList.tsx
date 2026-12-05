@@ -1,4 +1,5 @@
 import { formatMoney, spareCount } from '../../domain/math';
+import { personName } from '../../domain/people';
 import type { Inventory, Part } from '../../domain/schema';
 import { filterParts, type Filter } from '../../domain/search';
 import { familyName } from '../../domain/systems';
@@ -20,7 +21,7 @@ export function PartList({ inventory, filter, onEdit }: Props) {
           priced
           key={part.id}
           title={part.name}
-          meta={[familyName(part.fam), part.slot, part.color, part.brand, part.condition]}
+          meta={[part.ownerId && `Owner: ${personName(inventory, part.ownerId)}`, familyName(part.fam), part.slot, part.color, part.brand, part.condition]}
           notes={part.notes}
           footer={<EditFooter label={`Value each ${formatMoney(part.value)}`} name={part.name} onEdit={() => onEdit(part)} />}
         >

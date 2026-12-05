@@ -1,5 +1,6 @@
 import { spareCount } from '../../domain/math';
 import { NEW_PART } from '../../domain/mutations';
+import { personName } from '../../domain/people';
 import { NOT_APPLICABLE, type Inventory, type System, type SystemSlot, type Top } from '../../domain/schema';
 
 export type Pick = { choice: string; newName: string };
@@ -23,7 +24,10 @@ export function slotOptions(inventory: Inventory, system: System, slot: SystemSl
   return [
     ['', slot.opt ? 'None (optional)' : 'Not listed'],
     ...stray,
-    ...fits.map((p): [string, string] => [p.id, p.color ? `${p.name} (${p.color})` : p.name]),
+    ...fits.map((p): [string, string] => {
+      const extra = [p.color, personName(inventory, p.ownerId)].filter(Boolean).join(', ');
+      return [p.id, extra ? `${p.name} (${extra})` : p.name];
+    }),
     [NEW_PART, 'Type a new part…'],
     [NOT_APPLICABLE, 'Built into another part'],
   ];

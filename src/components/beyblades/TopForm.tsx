@@ -12,12 +12,12 @@ import { SlotField } from './SlotField';
 const newTopSystem = (inventory: Inventory, family: string): string =>
   allSystems(inventory).find((s) => s.fam === family)?.id ?? 'bx';
 
-export function TopForm({ inventory, record, defaultFamily, onSubmit, onClose }: FormProps<Top>) {
+export function TopForm({ inventory, record, defaultFamily, defaultOwner, onSubmit, onClose }: FormProps<Top>) {
   const { draft, setDraft, bind } = useDraft(() => {
     const sys = record?.sys ?? newTopSystem(inventory, defaultFamily);
     const system = findSystem(inventory, sys);
     return {
-      ...detailsDraft(record),
+      ...detailsDraft(record, defaultOwner),
       name: record?.name ?? '',
       sys,
       spin: record?.spin ?? 'Right',
@@ -81,7 +81,7 @@ export function TopForm({ inventory, record, defaultFamily, onSubmit, onClose }:
       </FieldGrid>
 
       <Hint>Leave paid and value empty to add up the parts. Fill them in to price the whole top instead.</Hint>
-      <FieldGrid><DetailsFields bind={bind} suffix=" for whole top" /></FieldGrid>
+      <FieldGrid><DetailsFields people={inventory.people} bind={bind} suffix=" for whole top" /></FieldGrid>
     </RecordForm>
   );
 }

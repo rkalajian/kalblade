@@ -9,10 +9,10 @@ import { useDraft } from '../forms/useDraft';
 import { Field, FieldGrid } from '../ui/Field';
 import type { GearKind } from './GearList';
 
-export function GearForm({ kind, inventory, record, defaultFamily, onSubmit, onClose }: FormProps<Gear> & { kind: GearKind }) {
+export function GearForm({ kind, inventory, record, defaultFamily, defaultOwner, onSubmit, onClose }: FormProps<Gear> & { kind: GearKind }) {
   const isStadium = kind === 'stadium';
   const { draft, bind } = useDraft(() => ({
-    ...detailsDraft(record),
+    ...detailsDraft(record, defaultOwner),
     name: record?.name ?? '',
     cat: toText(record?.cat ?? (isStadium ? '' : ACCESSORY_CATEGORIES[0])),
     fam: record?.fam ?? defaultFamily,
@@ -41,7 +41,7 @@ export function GearForm({ kind, inventory, record, defaultFamily, onSubmit, onC
         </Field>
         <Field label="Generation"><select {...bind('fam')}><Options options={familyOptions} current={draft.fam} /></select></Field>
         <Field label="How many you own"><input type="number" min={1} step={1} required {...bind('qty')} /></Field>
-        <DetailsFields bind={bind} suffix=" each" />
+        <DetailsFields people={inventory.people} bind={bind} suffix=" each" />
       </FieldGrid>
     </RecordForm>
   );

@@ -8,7 +8,7 @@ import { useInventory } from '../../src/hooks/useInventory';
 import { sample } from '../fixtures/inventory';
 
 const addPart = (inv: Inventory): Result => savePart(inv, {
-  name: 'New', fam: 'X', slot: 'Bit', color: '', qty: 1, brand: '', condition: '', paid: null, value: null, notes: '',
+  name: 'New', fam: 'X', slot: 'Bit', color: '', qty: 1, brand: '', condition: '', paid: null, value: null, notes: '', ownerId: '',
 }, () => 'new');
 
 function deferred<T>() {

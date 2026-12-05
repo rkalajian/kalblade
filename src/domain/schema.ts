@@ -17,13 +17,16 @@ type Common = Extra & {
   paid?: number | null;
   value?: number | null;
   notes?: string;
+  /** Id of a person. */
+  ownerId?: string;
 };
 export type Part = Common & { fam: string; slot: string; color?: string; qty: number };
 export type Top = Common & { sys: string; spin?: string; slots: Record<string, string> };
 export type Gear = Common & { kind?: string; cat?: string; fam?: string; qty: number };
 export type SystemSlot = { n: string; opt?: boolean };
 export type System = Extra & { id: string; name: string; fam: string; slots: SystemSlot[] };
-export type Inventory = { parts: Part[]; tops: Top[]; gear: Gear[]; systems: System[] };
+export type Person = Extra & { id: string; name: string };
+export type Inventory = { parts: Part[]; tops: Top[]; gear: Gear[]; systems: System[]; people: Person[] };
 
 // Zod's compiled validators probe `new Function`, which the Content Security Policy forbids.
 z.config({ jitless: true });
@@ -37,6 +40,7 @@ const part = z.looseObject({ ...identity, qty: quantity, fam: present, slot: pre
 const top = z.looseObject({ ...identity, sys: present, slots: z.custom<unknown>((v) => !!v && typeof v === 'object') });
 const gear = z.looseObject({ ...identity, qty: quantity });
 const system = z.looseObject({ ...identity, fam: present, slots: z.array(z.unknown()) });
+const person = z.looseObject(identity);
 
 const file = z.object({
   parts: z.array(part),
@@ -50,7 +54,7 @@ const uniqueById = <T extends { id: string }>(records: T[]): T[] => [
   ...new Map(records.map((r) => [r.id, r])).values(),
 ];
 
-export const emptyInventory = (): Inventory => ({ parts: [], tops: [], gear: [], systems: [] });
+export const emptyInventory = (): Inventory => ({ parts: [], tops: [], gear: [], systems: [], people: [] });
 
 export function parseInventory(input: unknown): Inventory | null {
   if (!file.safeParse(input).success) return null;
@@ -61,5 +65,7 @@ export function parseInventory(input: unknown): Inventory | null {
     tops: uniqueById(raw.tops),
     gear: uniqueById(raw.gear),
     systems: uniqueById(raw.systems),
+    // Added later, so a missing list or a bad entry must not stop a file from loading.
+    people: Array.isArray(raw.people) ? uniqueById(raw.people.filter((p) => person.safeParse(p).success)) : [],
   };
 }

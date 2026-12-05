@@ -7,7 +7,7 @@ import { sample } from '../fixtures/inventory';
 
 let n = 0;
 const id = () => `new${++n}`;
-const details = { brand: 'Hasbro', condition: 'Used', paid: null, value: null, notes: '' };
+const details = { brand: 'Hasbro', condition: 'Used', paid: null, value: null, notes: '', ownerId: '' };
 const p1Input: PartInput = { ...details, id: 'p1', name: 'Dran Sword', fam: 'X', slot: 'Blade', color: '', qty: 3 };
 const newTop = (slot: string, choice: string, newName = ''): TopInput => ({
   ...details, name: 'Fresh', sys: 'bx', spin: 'Right', picks: [{ slot, choice, newName }],
