@@ -1,0 +1,61 @@
+import { z } from 'zod';
+
+/*
+ * Shape of beyblade-inventory.json. Validation is deliberately lenient: only the
+ * fields the app cannot work without are checked, and unknown fields are kept,
+ * so files written by earlier versions always load.
+ */
+
+export const NOT_APPLICABLE = '__na';
+
+type Extra = { [field: string]: unknown };
+type Common = Extra & {
+  id: string;
+  name: string;
+  brand?: string;
+  condition?: string;
+  paid?: number | null;
+  value?: number | null;
+  notes?: string;
+};
+export type Part = Common & { fam: string; slot: string; color?: string; qty: number };
+export type Top = Common & { sys: string; spin?: string; slots: Record<string, string> };
+export type Gear = Common & { kind?: string; cat?: string; fam?: string; qty: number };
+export type SystemSlot = { n: string; opt?: boolean };
+export type System = Extra & { id: string; name: string; fam: string; slots: SystemSlot[] };
+export type Inventory = { parts: Part[]; tops: Top[]; gear: Gear[]; systems: System[] };
+
+const identity = { id: z.string().regex(/^[A-Za-z0-9_-]+$/), name: z.string() };
+const quantity = z.number().int().positive();
+const present = z.custom<unknown>(Boolean);
+
+const part = z.looseObject({ ...identity, qty: quantity, fam: present, slot: present });
+const top = z.looseObject({ ...identity, sys: present, slots: z.custom<unknown>((v) => !!v && typeof v === 'object') });
+const gear = z.looseObject({ ...identity, qty: quantity });
+const system = z.looseObject({ ...identity, fam: present, slots: z.array(z.unknown()) });
+
+const file = z.object({
+  parts: z.array(part),
+  tops: z.array(top),
+  gear: z.array(gear),
+  systems: z.array(system),
+});
+
+/** Later records win when two share an id. */
+const uniqueById = <T extends { id: string }>(records: T[]): T[] => [
+  ...new Map(records.map((r) => [r.id, r])).values(),
+];
+
+export const emptyInventory = (): Inventory => ({ parts: [], tops: [], gear: [], systems: [] });
+
+export function parseInventory(input: unknown): Inventory | null {
+  if (!file.safeParse(input).success) return null;
+  // Use the original objects so nothing is reordered or dropped.
+  const raw = input as Inventory;
+  return {
+    parts: uniqueById(raw.parts),
+    tops: uniqueById(raw.tops),
+    gear: uniqueById(raw.gear),
+    systems: uniqueById(raw.systems),
+  };
+}
