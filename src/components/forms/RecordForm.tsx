@@ -60,7 +60,7 @@ export function RecordForm({ title, name, onSave, onDelete, onSubmit, onClose, c
     <Dialog title={title} onClose={close}>
       <form onSubmit={submit}>
         {children}
-        <p role="alert" className="my-2 font-semibold text-accent empty:hidden">{error}</p>
+        <p role="alert" className="my-2 font-semibold text-danger empty:hidden">{error}</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           {onDelete && (
             <Button

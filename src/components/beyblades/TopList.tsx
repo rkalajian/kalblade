@@ -27,7 +27,7 @@ function TopCard({ inventory, top, onEdit }: { inventory: Inventory; top: Top; o
     >
       <PartStack rows={slotNames.map((slot) => ({ slot, detail: detail(top.slots[slot]) }))} />
       {missing > 0 && (
-        <p className="font-semibold text-accent">{missing} required part{missing > 1 ? 's' : ''} not listed</p>
+        <p className="font-semibold text-danger">{missing} required part{missing > 1 ? 's' : ''} not listed</p>
       )}
     </Card>
   );
