@@ -1,6 +1,6 @@
-# Beyblade Inventory
+# Kalblade: Beyblade Inventory
 
-Tracks Beyblades, parts, stadiums and accessories. Each user signs in with GitHub and picks a
+Kalblade tracks Beyblades, parts, stadiums and accessories. Each user signs in with GitHub and picks a
 private repository. The collection is saved there as `beyblade-inventory.json`, one commit per
 change. There is no database.
 
@@ -17,6 +17,7 @@ Live site: <https://kalblade.netlify.app>
 - Search, filters, sorting by name or value, CSV export, backup and restore.
 - Add many parts at once, and see value by generation.
 - Date bought, where from and who has an item on loan.
+- Built to WCAG 2.2 AA: keyboard use, visible focus, screen reader labels, and light and dark themes with checked contrast.
 
 ## Using it
 The site has a [How to Use page](https://kalblade.netlify.app/how-to/) (`src/pages/how-to.astro`).
@@ -81,7 +82,7 @@ version allowed by `engines` in `package.json`).
 ```
 npm install
 npm run dev      # http://localhost:4321
-npm test         # all tests
+npm test         # all tests, including an axe-core accessibility check of every tab and form
 npm run check    # type check
 npm run build    # production build in dist/
 ```
