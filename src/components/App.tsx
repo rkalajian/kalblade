@@ -1,6 +1,7 @@
 import { useSession } from '../hooks/useSession';
 import { Collection } from './Collection';
 import { Home } from './home/Home';
+import { Footer } from './layout/Footer';
 import { Header } from './layout/Header';
 import { Status } from './layout/Status';
 
@@ -21,6 +22,7 @@ export default function App() {
   return (
     <div className="mx-auto max-w-5xl px-4 pt-5 pb-16">
       <Screen />
+      <Footer />
     </div>
   );
 }
