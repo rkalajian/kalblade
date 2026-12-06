@@ -213,3 +213,19 @@ describe('lists and tools', () => {
     expect(await screen.findByText(/Loaned to Alex/)).toBeTruthy();
   });
 });
+
+describe('decks', () => {
+  it('builds a deck and shows whether it is legal', async () => {
+    const user = await open('Decks');
+    await click(user, 'Add deck');
+    await user.type(screen.getByLabelText('Name'), 'Main');
+    expect(screen.getByText('Not legal yet:')).toBeTruthy();
+    await user.selectOptions(screen.getByLabelText('Slot 1'), 't1');
+    expect(screen.getByText('Slot 2 is empty.')).toBeTruthy();
+    await click(user, 'Save');
+    expect(await screen.findByText('Saved to me/inv.')).toBeTruthy();
+    expect(saved().data.decks[0]).toMatchObject({ name: 'Main', format: 'wbo3', slots: ['t1', '', ''] });
+    expect(await screen.findByRole('heading', { name: 'Main' })).toBeTruthy();
+    expect(screen.getByText('Not legal yet')).toBeTruthy();
+  });
+});

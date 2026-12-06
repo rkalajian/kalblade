@@ -6,6 +6,7 @@ import { Header } from '../components/layout/Header';
 const sections = [
   { id: 'setup', title: 'Set up' },
   { id: 'beyblades', title: 'Beyblades and parts' },
+  { id: 'decks', title: 'Tournament decks' },
   { id: 'gear', title: 'Stadiums and accessories' },
   { id: 'find', title: 'Search, filter and sort' },
   { id: 'value', title: 'Value and cost' },
@@ -60,6 +61,22 @@ const list = 'flex flex-col gap-2 pl-6';
             <li>To enter a pile at once, choose <b>Add many parts</b>: one name per line, all of one type. A name you already have gains a copy.</li>
             <li>A part used in a Beyblade has its generation and type locked.</li>
             <li>Deleting a Beyblade takes it apart and keeps its parts as spares. Delete asks you to confirm.</li>
+          </ul>
+        </section>
+
+        <section id="decks">
+          <h3 class={heading}>{title('decks')}</h3>
+          <ul class={`list-disc ${list}`}>
+            <li>On the Decks tab, choose <b>Add deck</b>, name it and pick a built Beyblade for each slot. Slots are in battle order.</li>
+            <li>Choose a format. <b>WBO 3-on-3</b> needs three Beyblades. <b>WBO counter battle</b> allows a deck of one to three.</li>
+            <li>The deck shows <b>Tournament legal</b> or lists what is wrong. The check runs as you pick, and you can still save a deck that is not legal yet.</li>
+            <li>The check follows the WBO Beyblade X rules. Every Beyblade must be a complete Beyblade X Beyblade (including a lock chip, main blade and assist blade for Custom, and no ratchet where a part is built into one). Slots must hold different Beyblades. No part may be used in more than one Beyblade of the deck. Basic lock chips may repeat, but Valkyrie and Emperor may not, and the two Lightning L-Drago blades cannot share a deck.</li>
+            <li>It also flags the banned MN (Metal Needle) bit and Gravity with Eclipse.</li>
+            <li>Parts count as the same when they have the same name. Recolors, re-releases and 2.0 versions are the same part under the rules, so give them the same name in Parts or the check will miss them.</li>
+            <li>Not covered: registered side decks, launcher spin direction, and anything else in the rulebook.</li>
+            <li>Rules differ between events. Read the <a class="underline" href="https://worldbeyblade.org/resources/" target="_blank" rel="noopener noreferrer">WBO system rulebooks<span class="sr-only"> (opens in a new tab)</span></a> and your event's own rules before you rely on the check.</li>
+            <li>Deleting a deck does not touch your Beyblades. Deleting a Beyblade leaves an empty slot in the decks it was in.</li>
+            <li>Decks are included in backups but not in the CSV.</li>
           </ul>
         </section>
 

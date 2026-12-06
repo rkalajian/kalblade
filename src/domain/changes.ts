@@ -1,4 +1,5 @@
 import { upsertAll } from './collections';
+import { deckSlots } from './decks';
 import { usedCount } from './math';
 import { settleOwners } from './ownership';
 import type { Inventory } from './schema';
@@ -8,7 +9,7 @@ import type { Inventory } from './schema';
  * file, so edits to different records never get in each other's way.
  */
 
-export const COLLECTIONS = ['parts', 'tops', 'gear', 'systems', 'people'] as const;
+export const COLLECTIONS = ['parts', 'tops', 'gear', 'systems', 'people', 'decks'] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 export type Changes = { [K in Collection]?: { put: Inventory[K]; remove: string[] } };
 
@@ -96,8 +97,9 @@ export function mergeChanges(base: Inventory, latest: Inventory, changes: Change
 
   // Nothing may point at a record this edit removed, such as a Beyblade someone else just built from it.
   const removed = (c: Collection) => new Set(changes[c]?.remove);
-  const [parts, systems, people] = [removed('parts'), removed('systems'), removed('people')];
+  const [parts, systems, people, tops] = [removed('parts'), removed('systems'), removed('people'), removed('tops')];
   if (merged.tops.some((t) => Object.values(t.slots ?? {}).some((id) => parts.has(id)) || systems.has(t.sys))) return null;
+  if (merged.decks.some((d) => deckSlots(d).some((id) => tops.has(id)))) return null;
   if ([...merged.tops, ...merged.parts, ...merged.gear].some((r) => !!r.ownerId && people.has(r.ownerId))) return null;
 
   // No part may be used more often than it exists, unless it already was.

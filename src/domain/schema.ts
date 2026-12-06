@@ -28,7 +28,9 @@ export type Gear = Common & { kind?: string; cat?: string; fam?: string; qty: nu
 export type SystemSlot = { n: string; opt?: boolean };
 export type System = Extra & { id: string; name: string; fam: string; slots: SystemSlot[] };
 export type Person = Extra & { id: string; name: string };
-export type Inventory = { parts: Part[]; tops: Top[]; gear: Gear[]; systems: System[]; people: Person[] };
+/** A set of built Beyblades to take to a tournament. `slots` holds Beyblade ids in battle order; '' is empty. Read through `deckSlots`. */
+export type Deck = Extra & { id: string; name: string; format?: string; slots?: unknown };
+export type Inventory = { parts: Part[]; tops: Top[]; gear: Gear[]; systems: System[]; people: Person[]; decks: Deck[] };
 
 // Zod's compiled validators probe `new Function`, which the Content Security Policy forbids.
 z.config({ jitless: true });
@@ -43,6 +45,7 @@ const top = z.looseObject({ ...identity, sys: present, slots: z.custom<unknown>(
 const gear = z.looseObject({ ...identity, qty: quantity });
 const system = z.looseObject({ ...identity, fam: present, slots: z.array(z.unknown()) });
 const person = z.looseObject(identity);
+const deck = z.looseObject(identity);
 
 const file = z.object({
   parts: z.array(part),
@@ -56,7 +59,7 @@ const uniqueById = <T extends { id: string }>(records: T[]): T[] => [
   ...new Map(records.map((r) => [r.id, r])).values(),
 ];
 
-export const emptyInventory = (): Inventory => ({ parts: [], tops: [], gear: [], systems: [], people: [] });
+export const emptyInventory = (): Inventory => ({ parts: [], tops: [], gear: [], systems: [], people: [], decks: [] });
 
 export function parseInventory(input: unknown): Inventory | null {
   if (!file.safeParse(input).success) return null;
@@ -69,5 +72,6 @@ export function parseInventory(input: unknown): Inventory | null {
     systems: uniqueById(raw.systems),
     // Added later, so a missing list or a bad entry must not stop a file from loading.
     people: Array.isArray(raw.people) ? uniqueById(raw.people.filter((p) => person.safeParse(p).success)) : [],
+    decks: Array.isArray(raw.decks) ? uniqueById(raw.decks.filter((d) => deck.safeParse(d).success)) : [],
   };
 }
