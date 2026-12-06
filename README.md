@@ -32,16 +32,19 @@ type. A name already in Parts gains a copy.
 **Finding things.** Search covers names, parts, notes and who has an item on loan. Narrow by
 generation and by owner, and sort by name or by value (items with no value come last).
 
-**Decks.** On the Decks tab, name a deck and pick a built Beyblade for each of its three slots
-(3-on-3), one to three (counter battle) or five (5G, Burst and Metal Fight). It shows "Tournament legal" or
-lists the problems: an empty slot, the same Beyblade twice, a Beyblade from another generation or missing a
-required part, or a part used in more than one Beyblade. Some parts may repeat: Beyblade X basic lock chips
-(Valkyrie and Emperor may not; the two Lightning L-Drago blades cannot share a deck), Metal Fight Faces and
-Burst Level Chips. For Beyblade X it also flags the banned MN bit and Gravity with Eclipse. Parts are the same
-when they share a name. The rules are in `src/domain/decks.ts`, written from the WBO Beyblade X, Burst and Metal
-Fight rulebooks. Plastic and HMS, registered side decks and the rest of the rulebooks are not covered. A deck can
-be saved while illegal.
-Deleting a Beyblade empties its slot. Decks are in backups, not in the CSV.
+**Decks.** On the Decks tab, name a deck, choose a format and pick a built Beyblade for each slot, in battle
+order. Formats are 3-on-3 and counter battle (one to three Beyblades) for Beyblade X, Burst and Metal Fight,
+plus 5G (five) for Burst and Metal Fight. Each slot lists only your Beyblades from the format's generation, so
+choose the format first. The deck shows "Tournament legal" or lists the problems: an empty slot, the same
+Beyblade twice, a Beyblade from another generation or missing a required part, or a part used in more than one
+Beyblade. A deck can be saved while it is illegal.
+
+Some parts may repeat: Beyblade X basic lock chips (Valkyrie and Emperor may not, and the two Lightning L-Drago
+blades cannot share a deck), Metal Fight Faces and Burst Level Chips. For Beyblade X the check also flags the
+banned MN bit and Gravity with Eclipse. Parts count as the same when they share a name, so give re-releases the
+same name. The rules are in `src/domain/decks.ts`, written from the WBO Beyblade X, Burst and Metal Fight
+rulebooks. Plastic and HMS, registered side decks and the rest of the rulebooks are not covered. Deleting a
+Beyblade leaves an empty slot in its decks. Decks are in backups, not in the CSV.
 
 **Value.** Enter what you paid and an estimated value on each part, or on a whole Beyblade to
 replace the sum of its parts. "Check sold prices" opens eBay's sold listings for the item's name.
