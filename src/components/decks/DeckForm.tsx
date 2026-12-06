@@ -34,9 +34,9 @@ export function DeckForm({ inventory, record, onSubmit, onClose }: FormProps<Dec
       onDelete={record && ((inv) => deleteDeck(inv, record.id))}
     >
       <Hint>
-        Deleting a deck does not touch your Beyblades. The check follows the WBO Beyblade X rules: complete Beyblade X
-        Beyblades, and no part used twice in the deck (basic lock chips may repeat). Parts count as the same when they share a
-        name, so give re-releases the same name. Your event may differ: read the{' '}
+        Deleting a deck does not touch your Beyblades. The check follows the WBO rules for the format&rsquo;s generation:
+        complete Beyblades, and no part used twice in the deck, apart from the parts the rulebook lets repeat. Parts count as the
+        same when they share a name, so give re-releases the same name. Your event may differ: read the{' '}
         <a className="underline" href="https://worldbeyblade.org/resources/" target="_blank" rel="noopener noreferrer"
           aria-label="WBO system rulebooks (opens in a new tab)">
           WBO system rulebooks

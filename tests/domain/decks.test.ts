@@ -124,6 +124,71 @@ describe('Beyblade X rules', () => {
   });
 });
 
+/** Metal Fight and Burst Beyblades built from the given system, one part per slot. */
+function built(inv: Inventory, id: string, sys: string, fam: string, slots: Record<string, string>) {
+  const record: Record<string, string> = {};
+  for (const [slot, name] of Object.entries(slots)) {
+    const pid = `${id}-${slot}`;
+    inv.parts.push({ id: pid, name, fam, slot, qty: 1 });
+    record[slot] = pid;
+  }
+  inv.tops.push({ id, name: id, sys, slots: record });
+}
+const metal = (face: string, wheel: string) => ({
+  'Face Bolt': face, 'Energy Ring': 'Ring ' + wheel, 'Fusion Wheel': wheel, 'Spin Track': 'Track ' + wheel, 'Performance Tip': 'Tip ' + wheel,
+});
+const burst = (chip: string, layer: string, frame?: string) => ({
+  'Energy Layer': layer, 'Level Chip': chip, 'Forge Disc': 'Disc ' + layer, ...(frame ? { 'Disc Frame': frame } : {}), Driver: 'Driver ' + layer,
+});
+
+describe('Metal Fight rules', () => {
+  const inv = () => ({ ...sample(), parts: [], tops: [] }) as Inventory;
+  const mdeck = (slots: string[], format = 'metal3') => ({ id: 'k', name: 'M', format, slots });
+
+  it('lets Faces repeat but not other parts', () => {
+    const i = inv();
+    built(i, 'a', 'mf', 'Metal', metal('Face', 'Dragoon'));
+    built(i, 'b', 'mf', 'Metal', metal('Face', 'Pegasus'));
+    built(i, 'c', 'mf', 'Metal', metal('Face', 'Leone'));
+    expect(checkDeck(i, mdeck(['a', 'b', 'c']))).toEqual([]);
+    i.parts.find((p) => p.id === 'c-Fusion Wheel')!.name = 'pegasus';
+    expect(checkDeck(i, mdeck(['a', 'b', 'c']))).toEqual(['Pegasus (Fusion Wheel) is used in slots 2 and 3.']);
+  });
+  it('rejects Beyblades from other generations', () => {
+    const i = inv();
+    built(i, 'a', 'mf', 'Metal', metal('Face', 'Dragoon'));
+    built(i, 'b', 'bx', 'X', { Blade: 'B', Ratchet: 'R', Bit: 'T' });
+    expect(checkDeck(i, mdeck(['a', 'b', 'a']))).toContain('b (slot 2) is not a Metal Fight Beyblade.');
+  });
+  it('has a deck of five for 5G', () => {
+    const i = inv();
+    built(i, 'a', 'mf', 'Metal', metal('Face', 'Dragoon'));
+    expect(deckSlots(mdeck(['a'], 'metal-5g'), formatOf('metal-5g').size)).toHaveLength(5);
+    expect(checkDeck(i, mdeck(['a'], 'metal-5g'))).toEqual(['Slot 2 is empty.', 'Slot 3 is empty.', 'Slot 4 is empty.', 'Slot 5 is empty.']);
+  });
+});
+
+describe('Burst rules', () => {
+  const inv = () => ({ ...sample(), parts: [], tops: [] }) as Inventory;
+  const bdeck = (slots: string[], format = 'burst3') => ({ id: 'k', name: 'B', format, slots });
+
+  it('lets Level Chips repeat but not frames', () => {
+    const i = inv();
+    built(i, 'a', 'bcz', 'Burst', burst('Zero', 'Valtryek', 'Frame'));
+    built(i, 'b', 'bcz', 'Burst', burst('Zero', 'Achilles'));
+    built(i, 'c', 'bcz', 'Burst', burst('Zero', 'Spriggan', 'Frame'));
+    expect(checkDeck(i, bdeck(['a', 'b', 'c']))).toEqual(['Frame (Disc Frame) is used in slots 1 and 3.']);
+    expect(checkDeck(i, bdeck(['a', 'b', 'b']))).toEqual(['b is in slots 2 and 3.']);
+  });
+  it('accepts Hasbro Pro Series Beyblades alongside Burst ones', () => {
+    const i = inv();
+    built(i, 'a', 'bcz', 'Burst', burst('Zero', 'Valtryek'));
+    built(i, 'b', 'bpro', 'BurstPro', { 'Energy Layer': 'Pro Layer', 'Forge Disc': 'Pro Disc', 'Performance Tip': 'Pro Tip' });
+    built(i, 'c', 'bcz', 'Burst', burst('Zero', 'Spriggan'));
+    expect(checkDeck(i, bdeck(['a', 'b', 'c']))).toEqual([]);
+  });
+});
+
 describe('deckSlots', () => {
   it('always gives one entry per slot, whatever the file holds', () => {
     expect(deckSlots({ id: 'x', name: 'x' })).toEqual(['', '', '']);
