@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, api } from '../../src/client/api';
 import * as download from '../../src/client/download';
 import App from '../../src/components/App';
+import { applyChanges } from '../../src/domain/changes';
 import type { Inventory } from '../../src/domain/schema';
 import { sample } from '../fixtures/inventory';
 
@@ -34,7 +35,11 @@ async function open(tab?: string) {
   return user;
 }
 type User = ReturnType<typeof userEvent.setup>;
-const saved = () => vi.mocked(api.save).mock.calls.at(-1)![1];
+/** The last save: its message, the changes sent, and the file as it would be after them. */
+const saved = () => {
+  const body = vi.mocked(api.save).mock.calls.at(-1)![1];
+  return { ...body, data: applyChanges(file, body.changes) };
+};
 const click = (user: User, name: string) => user.click(screen.getByRole('button', { name }));
 
 describe('editing', () => {

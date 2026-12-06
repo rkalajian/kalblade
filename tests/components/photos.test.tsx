@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, api } from '../../src/client/api';
 import * as image from '../../src/client/image';
 import App from '../../src/components/App';
+import { applyChanges } from '../../src/domain/changes';
 import type { Inventory } from '../../src/domain/schema';
 import { sample } from '../fixtures/inventory';
 
@@ -40,7 +41,7 @@ async function edit(name: string) {
   await user.click(screen.getByRole('button', { name: `Edit ${name}` }));
   return { user, dialog: within(screen.getByRole('dialog')) };
 }
-const saved = () => vi.mocked(api.save).mock.calls.at(-1)![1].data;
+const saved = () => applyChanges(file, vi.mocked(api.save).mock.calls.at(-1)![1].changes);
 const picture = () => new File(['x'], 'p.png', { type: 'image/png' });
 
 describe('photos', () => {

@@ -137,7 +137,7 @@ const list = 'flex flex-col gap-2 pl-6';
           <ul class={`list-disc ${list}`}>
             <li><b>You see "No repositories yet":</b> the app is not installed on any private repository. Follow the setup steps above.</li>
           <li><b>Your repository is not listed:</b> check that it is private and that the app is installed on it, then reload the page.</li>
-            <li><b>A save is refused because the file changed:</b> the latest copy is loaded for you. Make the change again.</li>
+            <li><b>A save is refused because the file changed:</b> someone changed the same item, or the new state would not add up. The latest copy is loaded for you. Make the change again. Changes to different items are merged automatically.</li>
             <li><b>Saving is blocked:</b> files go to the repository's default branch, so branch protection that blocks direct commits will stop saving.</li>
             <li><b>The site was updated:</b> reload pages that were already open. An older page can drop newer information when it saves.</li>
           </ul>

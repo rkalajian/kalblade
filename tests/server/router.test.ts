@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleApi } from '../../src/server/router';
 import { seal } from '../../src/server/session';
+import { diffInventory } from '../../src/domain/changes';
+import type { Inventory } from '../../src/domain/schema';
 import { sample } from '../fixtures/inventory';
 
 // Outside a real server Astro snapshots the environment at load time, so read it live here.
@@ -10,7 +12,7 @@ const SITE = 'https://site.test';
 const FILE = 'https://api.github.com/repos/me/inv/contents/beyblade-inventory.json';
 const REPO = 'https://api.github.com/repos/me/inv';
 
-type Reply = { status?: number; body?: unknown };
+type Reply = { status?: number; body?: unknown; then?: Reply };
 let replies: Record<string, Reply>;
 let calls: { key: string; init?: RequestInit }[];
 
@@ -25,6 +27,8 @@ beforeEach(() => {
     calls.push({ key, init });
     const reply = replies[key];
     if (!reply) throw new Error('Unexpected request ' + key);
+    // A reply may be followed by another for the next time the same request is made.
+    if (reply.then) replies[key] = reply.then;
     return new Response(JSON.stringify(reply.body ?? {}), { status: reply.status ?? 200 });
   });
 });
@@ -134,4 +138,88 @@ describe('storage', () => {
     replies[`PUT ${FILE}`] = { status: github };
     expect((await put()).status).toBe(ours);
   });
+});
+
+describe('saving changed records', () => {
+  const b64 = (inv: unknown) => Buffer.from(JSON.stringify(inv)).toString('base64');
+  const base = sample();
+  const changed = (fn: (inv: Inventory) => void) => {
+    const after = structuredClone(base);
+    fn(after);
+    return diffInventory(base, after);
+  };
+  const sentFile = (): Inventory => {
+    const sent = JSON.parse(String(calls.filter((c) => c.key === `PUT ${FILE}`).at(-1)!.init!.body));
+    return JSON.parse(Buffer.from(sent.content, 'base64').toString('utf8'));
+  };
+  const save = (changes: unknown, sha: string | null = 'a') => put({ changes, sha, message: 'Save: x' });
+  const puts = () => calls.filter((c) => c.key === `PUT ${FILE}`).length;
+  const hasLatest = (inv: unknown, sha = 'a') => { replies[`GET ${FILE}`] = { body: { sha, content: b64(inv) } }; };
+
+  beforeEach(() => { replies[`PUT ${FILE}`] = { body: { content: { sha: 'next' } } }; });
+
+  it('applies the change to the file when nothing else changed', async () => {
+    hasLatest(base);
+    const r = await save(changed((inv) => { inv.parts[1]!.value = 3; }));
+    expect(await r.json()).toEqual({ sha: 'next' });
+    expect(sentFile().parts[1]!.value).toBe(3);
+    expect(sentFile().tops).toEqual(base.tops);
+    expect(JSON.parse(String(calls.at(-1)!.init!.body))).toMatchObject({ sha: 'a', message: 'Save: x' });
+  });
+
+  it('merges into a file that others saved since, and returns the result', async () => {
+    const theirs = structuredClone(base);
+    theirs.gear[0]!.name = 'Theirs';
+    hasLatest(theirs, 'later');
+    replies[`GET ${REPO}/git/blobs/a`] = { body: { content: b64(base) } };
+    const r = await save(changed((inv) => { inv.parts[1]!.value = 3; }));
+    const body = (await r.json()) as { sha: string; data: Inventory };
+    expect(body.sha).toBe('next');
+    expect(body.data.gear[0]!.name).toBe('Theirs');
+    expect(body.data.parts[1]!.value).toBe(3);
+    expect(sentFile()).toEqual(body.data);
+    expect(JSON.parse(String(calls.at(-1)!.init!.body)).sha).toBe('later');
+  });
+
+  it('refuses when the same record was changed, without writing', async () => {
+    const theirs = structuredClone(base);
+    theirs.parts[1]!.notes = 'theirs';
+    hasLatest(theirs, 'later');
+    replies[`GET ${REPO}/git/blobs/a`] = { body: { content: b64(base) } };
+    expect(await outcome(await save(changed((inv) => { inv.parts[1]!.value = 3; })))).toEqual([409, 'The file changed on GitHub.']);
+    expect(puts()).toBe(0);
+  });
+
+  it('refuses when the earlier version cannot be found', async () => {
+    hasLatest(base, 'later');
+    replies[`GET ${REPO}/git/blobs/a`] = { status: 404 };
+    expect((await save(changed((inv) => { inv.parts[1]!.value = 3; }))).status).toBe(409);
+  });
+
+  it('reads again and retries when someone saves between the read and the write', async () => {
+    hasLatest(base);
+    replies[`PUT ${FILE}`] = { status: 409, then: { body: { content: { sha: 'next' } } } };
+    expect(await (await save(changed((inv) => { inv.parts[1]!.value = 3; }))).json()).toEqual({ sha: 'next' });
+    expect(puts()).toBe(2);
+  });
+
+  it('creates the file from the first change', async () => {
+    replies[`GET ${FILE}`] = { status: 404 };
+    const r = await save({ people: { put: [{ id: 'sam', name: 'Sam' }], remove: [] } }, null);
+    expect(await r.json()).toEqual({ sha: 'next' });
+    expect(sentFile().people).toEqual([{ id: 'sam', name: 'Sam' }]);
+    expect(JSON.parse(String(calls.at(-1)!.init!.body))).not.toHaveProperty('sha');
+  });
+
+  it('never writes over a file it cannot read', async () => {
+    replies[`GET ${FILE}`] = { body: { sha: 'a', content: Buffer.from('{nope').toString('base64') } };
+    expect((await save({ people: { put: [{ id: 'sam', name: 'Sam' }], remove: [] } })).status).toBe(400);
+    expect(puts()).toBe(0);
+  });
+
+  it.each([['an unknown collection', { widgets: { put: [] } }], ['a bad id', { parts: { remove: ['../x'] } }], ['nothing', null]])(
+    'rejects changes with %s', async (_, changes) => {
+      expect((await save(changes)).status).toBe(400);
+      expect(calls.some((c) => c.key.includes('/contents/'))).toBe(false);
+    });
 });
