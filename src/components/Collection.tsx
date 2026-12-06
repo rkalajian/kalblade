@@ -3,6 +3,7 @@ import type { Repo, User } from '../client/api';
 import { useInventory, type Commit } from '../hooks/useInventory';
 import { DataTools } from './layout/DataTools';
 import { Header } from './layout/Header';
+import { NoRepos } from './layout/NoRepos';
 import { RepoBar } from './layout/RepoBar';
 import { Status } from './layout/Status';
 import { Button } from './ui/Button';
@@ -52,9 +53,7 @@ export function Collection({ user, repos, error, onSignOut, onExpire }: Props) {
     void store.reload();
   };
 
-  const prompt = repos.length
-    ? `Signed in as ${user.login}. Choose a repository.`
-    : 'No repositories yet. Choose Add or remove repositories, then reload this page.';
+  const prompt = `Signed in as ${user.login}. Choose a repository.`;
   const status = error || notice || (repo ? store.message : prompt);
 
   return (
@@ -69,15 +68,21 @@ export function Collection({ user, repos, error, onSignOut, onExpire }: Props) {
         <Button onClick={onSignOut}>Sign out</Button>
       </Header>
       <Status>{store.saving ? 'Saving…' : status}</Status>
-      <RepoBar
-        repos={repos}
-        repo={repo}
-        disabled={store.saving}
-        installUrl={user.installUrl}
-        onChoose={choose}
-        onReload={reload}
-      />
-      <Workspace repo={repo} store={store} onCommit={commit} />
+      {repos.length ? (
+        <>
+          <RepoBar
+            repos={repos}
+            repo={repo}
+            disabled={store.saving}
+            installUrl={user.installUrl}
+            onChoose={choose}
+            onReload={reload}
+          />
+          <Workspace repo={repo} store={store} onCommit={commit} />
+        </>
+      ) : (
+        <NoRepos installUrl={user.installUrl} />
+      )}
       <Toast message={toast} onDone={clearToast} />
     </>
   );

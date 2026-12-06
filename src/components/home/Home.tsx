@@ -74,7 +74,7 @@ export function Home() {
           ))}
         </ol>
         <div className="mt-4">
-          <a className="py-1 underline" href="/how-to">Read the full guide</a>
+          <a className="py-1 underline" href="/how-to/">Read the full guide</a>
         </div>
       </section>
     </main>

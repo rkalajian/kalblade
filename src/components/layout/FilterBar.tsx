@@ -1,6 +1,6 @@
 import { NO_OWNER } from '../../domain/people';
 import type { Person } from '../../domain/schema';
-import type { Filter } from '../../domain/search';
+import { SORTS, type Filter, type Sort } from '../../domain/search';
 import { familyName } from '../../domain/systems';
 import { Button } from '../ui/Button';
 
@@ -10,11 +10,14 @@ type Props = {
   people: Person[];
   addLabel: string;
   canAdd: boolean;
+  /** Whether the list can be ordered, which the Systems and People lists cannot. */
+  sortable?: boolean;
+  onBulk?: () => void;
   onChange: (filter: Filter) => void;
   onAdd: () => void;
 };
 
-export function FilterBar({ filter, families, people, addLabel, canAdd, onChange, onAdd }: Props) {
+export function FilterBar({ filter, families, people, addLabel, canAdd, sortable, onChange, onAdd, onBulk }: Props) {
   return (
     <div className="my-4 flex flex-wrap gap-2">
       <input
@@ -46,6 +49,17 @@ export function FilterBar({ filter, families, people, addLabel, canAdd, onChange
           <option value={NO_OWNER}>No owner</option>
         </select>
       )}
+      {sortable && (
+        <select
+          className="flex-1 basis-40"
+          aria-label="Sort"
+          value={filter.sort ?? 'name'}
+          onChange={(e) => onChange({ ...filter, sort: e.target.value as Sort })}
+        >
+          {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      )}
+      {onBulk && <Button onClick={onBulk} disabled={!canAdd}>Add many parts</Button>}
       <Button variant="primary" onClick={onAdd} disabled={!canAdd}>{addLabel}</Button>
     </div>
   );

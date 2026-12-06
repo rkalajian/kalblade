@@ -1,0 +1,16 @@
+---
+import { Header } from '../components/layout/Header';
+import { buttonClass } from '../components/ui/Button';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Page not found · Beyblade Inventory" description="That page does not exist.">
+  <div class="mx-auto max-w-5xl px-4 pt-5 pb-16">
+    <Header link={{ href: '/how-to/', label: 'How to use' }} />
+    <main class="pt-8">
+      <h2 class="text-4xl font-bold">Page not found</h2>
+      <p class="my-4 text-lg">There is nothing at this address.</p>
+      <a class={buttonClass('primary')} href="/">Go to Beyblade Inventory</a>
+    </main>
+  </div>
+</Page>

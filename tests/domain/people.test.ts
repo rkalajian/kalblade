@@ -88,7 +88,7 @@ describe('export and restore', () => {
   it('writes the owner name to CSV', () => {
     const inv = household();
     inv.parts[0]!.ownerId = 'sam';
-    expect(toCsv(inv).split('\r\n')[3]!.endsWith('"Sam"')).toBe(true);
+    expect(toCsv(inv).split('\r\n')[3]!.endsWith('"Sam","","",""')).toBe(true);
   });
   it('restores people from a backup', () => {
     const { inventory } = mergeBackup(sample(), household());

@@ -27,12 +27,19 @@ describe('App', () => {
     vi.spyOn(api, 'me').mockRejectedValue(new ApiError(401, 'Not signed in.'));
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Get started' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to');
+    expect(screen.getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to/');
   });
   it('links to the guide when signed in', async () => {
     render(<App />);
     await screen.findByText('Signed in as me. Choose a repository.');
-    expect(screen.getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to');
+    expect(screen.getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to/');
+  });
+  it('explains how to get a repository when there are none', async () => {
+    vi.spyOn(api, 'repos').mockResolvedValue([]);
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'No repositories yet' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Add or remove repositories' }).getAttribute('href')).toContain('github.com');
+    expect(screen.queryByLabelText('Repository')).toBeNull();
   });
   it('asks for a repository', async () => {
     render(<App />);

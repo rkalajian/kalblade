@@ -3,6 +3,7 @@ import type { Gear, Inventory } from '../../domain/schema';
 import { personName } from '../../domain/people';
 import { filterGear, type Filter } from '../../domain/search';
 import { familyName } from '../../domain/systems';
+import { toText } from '../../domain/text';
 import { Card, EditFooter } from '../ui/Card';
 import { CardGrid } from '../ui/CardGrid';
 
@@ -23,7 +24,7 @@ export function GearList({ kind, inventory, filter, onEdit }: Props) {
           record={gear}
           key={gear.id}
           title={gear.name}
-          meta={[gear.ownerId && `Owner: ${personName(inventory, gear.ownerId)}`, gear.cat, familyName(gear.fam), gear.brand, gear.condition]}
+          meta={[gear.ownerId && `Owner: ${personName(inventory, gear.ownerId)}`, gear.cat, familyName(gear.fam), gear.brand, gear.condition, !!gear.loanedTo && `Loaned to ${toText(gear.loanedTo)}`]}
           notes={gear.notes}
           footer={<EditFooter label={`Value each ${formatMoney(gear.value)}`} name={gear.name} onEdit={() => onEdit(gear)} />}
         >

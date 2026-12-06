@@ -166,3 +166,45 @@ describe('data tools', () => {
     expect(spy.mock.calls.map(([name]) => name)).toEqual(['beyblade-inventory.csv', 'beyblade-backup.json']);
   });
 });
+
+describe('lists and tools', () => {
+  it('sorts by value', async () => {
+    const user = await open();
+    const names = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(names()).toEqual(['First', 'Second']);
+    await user.selectOptions(screen.getByLabelText('Sort'), 'value-desc');
+    expect(names()).toEqual(['Second', 'First']);
+  });
+
+  it('has no sort on the Systems tab', async () => {
+    await open('Systems');
+    expect(screen.queryByLabelText('Sort')).toBeNull();
+  });
+
+  it('shows where the value sits', async () => {
+    const user = await open();
+    await user.click(screen.getByText('Value breakdown'));
+    expect(screen.getByRole('heading', { name: 'By generation' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Most valuable' })).toBeTruthy();
+  });
+
+  it('adds many parts at once', async () => {
+    const user = await open('Parts');
+    await click(user, 'Add many parts');
+    await user.type(screen.getByLabelText('Names, one per line'), 'Alpha{Enter}Beta');
+    await click(user, 'Save');
+    expect(await screen.findByText('Saved to me/inv.')).toBeTruthy();
+    expect(saved().data.parts.slice(2).map((p) => p.name)).toEqual(['Alpha', 'Beta']);
+  });
+
+  it('saves who it was bought from and who has it', async () => {
+    const user = await open('Stadiums');
+    await click(user, 'Edit Bowl');
+    await user.type(screen.getByLabelText('Bought from'), 'Shop');
+    await user.type(screen.getByLabelText('Loaned to'), 'Alex');
+    await click(user, 'Save');
+    expect(await screen.findByText('Saved to me/inv.')).toBeTruthy();
+    expect(saved().data.gear[0]).toMatchObject({ source: 'Shop', loanedTo: 'Alex' });
+    expect(await screen.findByText(/Loaned to Alex/)).toBeTruthy();
+  });
+});

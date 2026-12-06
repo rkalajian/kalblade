@@ -9,7 +9,12 @@ import { findSystem } from './systems';
 /* Every change is a pure function: it returns a new inventory or a message for the user. */
 
 export type Result = { ok: true; inventory: Inventory } | { ok: false; error: string };
-export type Details = { brand: string; condition: string; paid: number | null; value: number | null; notes: string; ownerId: string; photos?: Photo[] };
+export type Details = {
+  brand: string; condition: string; paid: number | null; value: number | null; notes: string; ownerId: string;
+  /** Date bought (YYYY-MM-DD), where from, and who has it on loan. Left alone when undefined. */
+  acquired?: string; source?: string; loanedTo?: string;
+  photos?: Photo[];
+};
 export type PartInput = Details & { id?: string; name: string; fam: string; slot: string; color: string; qty: number };
 /** `choice` is '' for nothing, a part id, NEW_PART or NOT_APPLICABLE. */
 export type SlotPick = { slot: string; choice: string; newName: string };
@@ -35,6 +40,9 @@ const details = (d: Details): Details => ({
   value: d.value,
   notes: d.notes.trim(),
   ownerId: d.ownerId,
+  ...(d.acquired !== undefined && { acquired: d.acquired.trim() }),
+  ...(d.source !== undefined && { source: d.source.trim() }),
+  ...(d.loanedTo !== undefined && { loanedTo: d.loanedTo.trim() }),
   ...(d.photos && { photos: d.photos }),
 });
 
@@ -64,6 +72,30 @@ export function savePart(inv: Inventory, input: PartInput, newId: () => string):
     qty,
   };
   return success(settleOwners({ ...inv, parts: upsert(inv.parts, record) }));
+}
+
+export type BulkPartsInput = { names: string; fam: string; slot: string; brand: string; condition: string; ownerId: string };
+export const MAX_BULK = 100;
+
+/** Adds one part per line. A name already in Parts (same type, brand and owner) gains a copy instead. */
+export function addParts(inv: Inventory, input: BulkPartsInput, newId: () => string): Result {
+  const names = input.names.split(/\r?\n/).map((n) => n.trim()).filter(Boolean);
+  if (!names.length) return failure('Enter at least one name, one per line.');
+  if (names.length > MAX_BULK) return failure(`Add at most ${MAX_BULK} parts at a time.`);
+  if (!input.fam || !input.slot) return failure('Choose a generation and part type.');
+  const brand = input.brand.trim();
+  let parts = inv.parts;
+  for (const name of names) {
+    const match = parts.find(
+      (p) => p.fam === input.fam && p.slot === input.slot && p.brand === brand
+        && (p.ownerId ?? '') === input.ownerId && p.name.toLowerCase() === name.toLowerCase(),
+    );
+    parts = upsert(parts, match
+      ? { ...match, qty: match.qty + 1 }
+      : { id: newId(), name, fam: input.fam, slot: input.slot, color: '', qty: 1, brand,
+          condition: input.condition, paid: null, value: null, notes: '', ownerId: input.ownerId });
+  }
+  return success({ ...inv, parts });
 }
 
 export function saveTop(inv: Inventory, input: TopInput, newId: () => string): Result {
