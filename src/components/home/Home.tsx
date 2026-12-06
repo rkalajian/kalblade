@@ -5,7 +5,7 @@ const FEATURES = [
   ['Builds and spares', 'Make Beyblades from parts. Spare counts are worked out for you, and taking one apart keeps its parts.'],
   ['Most generations', 'Layouts from Plastic to Beyblade X are built in. Define your own for anything else.'],
   ['More than tops', 'Track stadiums, launchers, grips and other accessories alongside your Beyblades.'],
-  ['Tournament decks', 'Build 3-on-3, counter battle and 5G decks from your Beyblades and see at once if they are legal under the WBO rules for Beyblade X, Burst and Metal Fight.'],
+  ['Tournament decks', 'Build 3-on-3, counter battle and 5G decks from your Beyblades and see at once if they are legal under the WBO rules for Beyblade X, Burst, Metal Fight, Plastic and HMS.'],
   ['Value and cost', 'Record what you paid and what things are worth. See value by generation and your most valuable items, with a link to eBay’s sold listings.'],
   ['Shared collections', 'Give items an owner, then filter the lists and totals by person.'],
   ['Bought and lent', 'Note the date and place you bought something, and who has it on loan.'],

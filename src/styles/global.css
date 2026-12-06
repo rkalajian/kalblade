@@ -10,6 +10,8 @@
   --color-accent: #0a62c9;
   --color-steel: #0b3d91;
   --color-danger: #b3261e;
+  /* Edge of form fields: at least 3:1 against the page and panel (WCAG 1.4.11). */
+  --color-field: #7a8599;
 
   --font-display: "Chakra Petch", sans-serif;
   --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
@@ -34,6 +36,7 @@
     --color-accent: #3d9bff;
     --color-steel: #8db8f0;
     --color-danger: #ff8478;
+    --color-field: #6b7790;
   }
 }
 
@@ -41,10 +44,12 @@
   body { @apply bg-bg font-sans text-ink antialiased; }
   h1, h2, h3 { @apply font-display text-balance; }
   input:not([type="file"]), select, textarea {
-    @apply min-h-10 w-full min-w-0 rounded-md border border-line bg-panel px-3 py-2 disabled:opacity-60;
+    @apply min-h-10 w-full min-w-0 rounded-md border border-field bg-panel px-3 py-2 disabled:opacity-60;
   }
   button:not(:disabled), select:not(:disabled) { @apply cursor-pointer; }
   :focus-visible { @apply outline-3 outline-offset-2 outline-steel; }
+  /* Keep keyboard focus clear of the fixed toast (WCAG 2.4.11). */
+  html { scroll-padding-bottom: 6rem; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::backdrop { animation: none !important; transition: none !important; }
