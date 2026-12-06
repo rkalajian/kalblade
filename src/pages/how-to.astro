@@ -12,6 +12,7 @@ const sections = [
   { id: 'people', title: 'People and owners' },
   { id: 'photos', title: 'Photos' },
   { id: 'systems', title: 'Your own systems' },
+  { id: 'saving', title: 'How saving works' },
   { id: 'backup', title: 'Export, backup and restore' },
   { id: 'trouble', title: 'If something goes wrong' },
 ];
@@ -80,7 +81,7 @@ const list = 'flex flex-col gap-2 pl-6';
             <li>Enter what you paid and an estimated value on each part.</li>
             <li>Or price a whole Beyblade. Its figure replaces the sum of its parts, so nothing is counted twice.</li>
             <li>Open <b>Value breakdown</b> under the totals to see value by generation and your most valuable items.</li>
-          <li><b>Check sold prices</b> opens eBay's sold listings for the item's name in a new tab. Prices are not filled in for you.</li>
+            <li><b>Check sold prices</b> opens eBay's sold listings for the item's name in a new tab. Prices are not filled in for you.</li>
           </ul>
         </section>
 
@@ -123,10 +124,21 @@ const list = 'flex flex-col gap-2 pl-6';
           </ul>
         </section>
 
+        <section id="saving">
+          <h3 class={heading}>{title('saving')}</h3>
+          <ul class={`list-disc ${list}`}>
+            <li>Each change you save becomes one commit in your repository, so its history is kept.</li>
+            <li>Changes show at once. If the save fails, they are undone and you see why.</li>
+            <li>Only the item you edited is sent. If someone else saved a different item meanwhile, both changes are kept.</li>
+            <li>Saves go one at a time. Wait for <b>Saving…</b> to finish before the next change.</li>
+            <li>Use <b>Sign out</b> when you are on a shared computer.</li>
+          </ul>
+        </section>
+
         <section id="backup">
           <h3 class={heading}>{title('backup')}</h3>
           <ul class={`list-disc ${list}`}>
-            <li><b>Download CSV</b> gives you a spreadsheet-friendly copy.</li>
+            <li><b>Download CSV</b> gives you a spreadsheet-friendly copy, including date bought, where from and who has it on loan.</li>
             <li><b>Download backup</b> saves your records to a file. It refers to photos but does not contain them; clone the repository for a full copy.</li>
             <li><b>Restore backup</b> brings back the records in that file. Records not in the backup are left as they are.</li>
           </ul>
@@ -136,10 +148,10 @@ const list = 'flex flex-col gap-2 pl-6';
           <h3 class={heading}>{title('trouble')}</h3>
           <ul class={`list-disc ${list}`}>
             <li><b>You see "No repositories yet":</b> the app is not installed on any private repository. Follow the setup steps above.</li>
-          <li><b>Your repository is not listed:</b> check that it is private and that the app is installed on it, then reload the page.</li>
+            <li><b>Your repository is not listed:</b> check that it is private and that the app is installed on it, then reload the page.</li>
             <li><b>A save is refused because the file changed:</b> someone changed the same item, or the new state would not add up. The latest copy is loaded for you. Make the change again. Changes to different items are merged automatically.</li>
             <li><b>Saving is blocked:</b> files go to the repository's default branch, so branch protection that blocks direct commits will stop saving.</li>
-            <li><b>The site was updated:</b> reload pages that were already open. An older page can drop newer information when it saves.</li>
+            <li><b>The site was updated:</b> reload pages that were already open. An older page can miss new features, and one opened before saves were sent item by item can overwrite newer changes.</li>
           </ul>
         </section>
       </div>

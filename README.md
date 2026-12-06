@@ -18,16 +18,26 @@ Live site: <https://kalblade.netlify.app>
 - Date bought, where from and who has an item on loan.
 
 ## Using it
-The site has a [How to Use page](https://kalblade.netlify.app/how-to) (`src/pages/how-to.astro`).
+The site has a [How to Use page](https://kalblade.netlify.app/how-to/) (`src/pages/how-to.astro`).
 Keep it and this section in step.
 
 **Beyblades and parts.** Choose Add Beyblade, pick a system and name its parts. A new name is added
 to Parts for you; a matching spare is used first. A slot can also be left empty or marked as built
 into another part. Deleting a Beyblade takes it apart and keeps its parts as spares.
 
+Choose **Add many parts** on the Parts tab to enter a pile at once: one name per line, all of one
+type. A name already in Parts gains a copy.
+
+**Finding things.** Search covers names, parts, notes and who has an item on loan. Narrow by
+generation and by owner, and sort by name or by value (items with no value come last).
+
 **Value.** Enter what you paid and an estimated value on each part, or on a whole Beyblade to
 replace the sum of its parts. "Check sold prices" opens eBay's sold listings for the item's name.
-Prices are not fetched for you.
+Prices are not fetched for you. **Value breakdown**, under the totals, shows value by generation and
+the five most valuable items; it follows the owner filter.
+
+**Where it came from.** Each item can record the date bought, where it was bought and who has it on
+loan. They are shown in the CSV as the last three columns (Acquired, Bought from, Loaned to).
 
 **People.** Add household members on the People tab, then set an owner on any item. Whoever owns a
 Beyblade owns its parts, and copies of a part with different owners are listed separately. Taking the
@@ -71,7 +81,8 @@ Git) and add `http://localhost:4321/api/callback` as a callback URL in your GitH
 | `src/server/` | GitHub sign-in, sessions, inventory and photo storage |
 | `src/client/` | Calls to the server, downloads and photo resizing |
 | `src/hooks/`, `src/components/` | The React interface |
-| `src/pages/` | The Astro page and the `/api/*` endpoint |
+| `src/pages/`, `src/layouts/` | The Astro pages (home, How to Use, 404) and the `/api/*` endpoint |
+| `.github/workflows/` | CI: type check, tests and build on every pull request |
 | `tests/` | Vitest tests |
 
 ## 1. Create the Netlify site
@@ -115,15 +126,16 @@ Redeploy after setting them.
   and you make the change again.
 - Files are written to the repository's default branch. Branch protection that blocks direct
   commits will block saving.
-- Netlify limits the size of a request to a function. Check the current limit in Netlify's docs
-  if your collection grows very large.
+- Each save sends only the changed records, but the server still reads and rewrites the whole file,
+  and restoring a large backup sends many records at once. Netlify limits the size of a request to a
+  function; check the current limit in Netlify's docs if your collection grows very large.
 - "Download backup" and "Restore backup" work independently of GitHub. A backup refers to photos but
   does not contain them; clone the repository for a full copy.
 - Removing a photo deletes the file, but it stays in the repository's Git history. Closing a form
   after a refused save can leave an unused file in `images/`.
 - If the browser cannot read a picture, try a JPEG or PNG.
-- After the site is updated, reload pages that were already open. An older page can drop newer
-  information when it saves.
+- After the site is updated, reload pages that were already open. An older page can miss new
+  features, and one opened before saves were sent item by item can overwrite newer changes.
 
 ## Security
 - The GitHub token is kept in an encrypted, HttpOnly cookie and is never readable by page scripts.
