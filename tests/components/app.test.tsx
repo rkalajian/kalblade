@@ -51,6 +51,14 @@ describe('App', () => {
     await screen.findByText('Signed in as me. Choose a repository.');
     expect(screen.getByRole('contentinfo')).toBeTruthy();
   });
+  it('shows the logo as the page heading, linking home', async () => {
+    render(<App />);
+    await screen.findByText('Signed in as me. Choose a repository.');
+    const logo = screen.getByRole('img', { name: 'Kalblade: Beyblade Inventory' });
+    expect(logo.getAttribute('src')).toBe('/kalblade-logo.webp');
+    expect(screen.getByRole('heading', { level: 1 }).contains(logo)).toBe(true);
+    expect(logo.closest('a')!.getAttribute('href')).toBe('/');
+  });
   it('asks for a repository', async () => {
     render(<App />);
     expect(await screen.findByText('Signed in as me. Choose a repository.')).toBeTruthy();

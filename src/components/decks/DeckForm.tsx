@@ -71,7 +71,7 @@ export function DeckForm({ inventory, record, onSubmit, onClose }: FormProps<Dec
         ) : (
           <>
             <p className="font-semibold">Not legal yet:</p>
-            <ul className="list-disc pl-5 text-accent">
+            <ul className="list-disc pl-5 text-danger">
               {issues.map((issue) => <li key={issue}>{issue}</li>)}
             </ul>
           </>

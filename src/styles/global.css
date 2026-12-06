@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
-/* Identity: a parts-bin ledger. Accent red, steel blue, squared display type. */
+/* Identity from the Kalblade logo: its blue, black and silver, squared display type. Red is kept for problems. */
 @theme {
   --color-bg: #eef1f5;
   --color-panel: #ffffff;
-  --color-ink: #141b2b;
-  --color-muted: #5a6478;
-  --color-line: #d3d9e4;
-  --color-accent: #c8321f;
-  --color-steel: #1f4e8c;
+  --color-ink: #0b1220;
+  --color-muted: #566176;
+  --color-line: #d0d7e3;
+  --color-accent: #0a62c9;
+  --color-steel: #0b3d91;
+  --color-danger: #b3261e;
 
   --font-display: "Chakra Petch", sans-serif;
   --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
@@ -25,13 +26,14 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --color-bg: #0f1420;
-    --color-panel: #19202f;
+    --color-bg: #0b1018;
+    --color-panel: #131b29;
     --color-ink: #e8ecf4;
     --color-muted: #9aa5ba;
-    --color-line: #2e384d;
-    --color-accent: #ff6a52;
-    --color-steel: #7fb0f0;
+    --color-line: #29344a;
+    --color-accent: #3d9bff;
+    --color-steel: #8db8f0;
+    --color-danger: #ff8478;
   }
 }
 

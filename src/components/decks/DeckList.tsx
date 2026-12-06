@@ -27,7 +27,7 @@ export function DeckList({ inventory, filter, onEdit }: Props) {
           >
             <PartStack rows={rows} />
             {issues.length > 0 && (
-              <ul className="list-disc pl-5 text-sm font-semibold text-accent">
+              <ul className="list-disc pl-5 text-sm font-semibold text-danger">
                 {issues.map((issue) => <li key={issue}>{issue}</li>)}
               </ul>
             )}

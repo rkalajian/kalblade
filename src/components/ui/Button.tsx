@@ -5,7 +5,7 @@ type Variant = 'primary' | 'default' | 'danger';
 const VARIANTS: Record<Variant, string> = {
   default: 'border-line bg-panel enabled:hover:border-steel',
   primary: 'border-accent bg-accent text-bg enabled:hover:brightness-110',
-  danger: 'border-line bg-panel text-accent enabled:hover:border-accent',
+  danger: 'border-line bg-panel text-danger enabled:hover:border-danger',
 };
 
 export const buttonClass = (variant: Variant = 'default') =>
