@@ -1,4 +1,4 @@
-import { checkDeck, deckSlots, FORMATS, formatOf } from '../../domain/decks';
+import { checkDeck, deckSlots, FORMATS, formatOf, topsFor } from '../../domain/decks';
 import { createId, deleteDeck, saveDeck } from '../../domain/mutations';
 import type { Deck } from '../../domain/schema';
 import { findSystem } from '../../domain/systems';
@@ -17,9 +17,11 @@ export function DeckForm({ inventory, record, onSubmit, onClose }: FormProps<Dec
   const slots = deckSlots({ id: '', name: '', slots: draft.slots }, format.size);
   const issues = checkDeck(inventory, { id: record?.id ?? '', name: draft.name, format: draft.format, slots });
 
-  const choices: [string, string][] = [
+  // Only Beyblades that can be in this format. One already chosen stays listed so it can be seen and changed.
+  const choicesFor = (current: string): [string, string][] => [
     ['', 'Empty'],
-    ...[...inventory.tops]
+    ...inventory.tops
+      .filter((t) => t.id === current || topsFor(inventory, draft.format).some((f) => f.id === t.id))
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((t): [string, string] => [t.id, `${t.name} (${findSystem(inventory, t.sys)?.name ?? 'missing system'})`]),
   ];
@@ -58,7 +60,7 @@ export function DeckForm({ inventory, record, onSubmit, onClose }: FormProps<Dec
               value={id}
               onChange={(e) => setDraft((d) => ({ ...d, slots: slots.map((s, j) => (j === i ? e.target.value : s)) }))}
             >
-              <Options options={choices} current={id} />
+              <Options options={choicesFor(id)} current={id} />
             </select>
           </Field>
         ))}
