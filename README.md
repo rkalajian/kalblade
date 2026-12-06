@@ -137,6 +137,9 @@ Redeploy after setting them.
 - After the site is updated, reload pages that were already open. An older page can miss new
   features, and one opened before saves were sent item by item can overwrite newer changes.
 
+## License
+MIT. See `LICENSE`. "Beyblade" is a trademark of its owners; this is an unofficial fan tool.
+
 ## Security
 - The GitHub token is kept in an encrypted, HttpOnly cookie and is never readable by page scripts.
 - Only private repositories are read or written. Photos are served only to a signed-in user, and

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, api } from '../../src/client/api';
@@ -27,12 +27,12 @@ describe('App', () => {
     vi.spyOn(api, 'me').mockRejectedValue(new ApiError(401, 'Not signed in.'));
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Get started' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to/');
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to/');
   });
   it('links to the guide when signed in', async () => {
     render(<App />);
     await screen.findByText('Signed in as me. Choose a repository.');
-    expect(screen.getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to/');
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to/');
   });
   it('explains how to get a repository when there are none', async () => {
     vi.spyOn(api, 'repos').mockResolvedValue([]);
@@ -40,6 +40,16 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'No repositories yet' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Add or remove repositories' }).getAttribute('href')).toContain('github.com');
     expect(screen.queryByLabelText('Repository')).toBeNull();
+  });
+  it('has a footer with links when signed out and signed in', async () => {
+    vi.spyOn(api, 'me').mockRejectedValueOnce(new ApiError(401, 'Not signed in.'));
+    const { unmount } = render(<App />);
+    await screen.findByRole('link', { name: 'Sign in with GitHub' });
+    expect(screen.getByRole('navigation', { name: 'Footer' })).toBeTruthy();
+    unmount();
+    render(<App />);
+    await screen.findByText('Signed in as me. Choose a repository.');
+    expect(screen.getByRole('contentinfo')).toBeTruthy();
   });
   it('asks for a repository', async () => {
     render(<App />);

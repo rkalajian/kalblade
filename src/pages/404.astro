@@ -1,4 +1,5 @@
 ---
+import { Footer } from '../components/layout/Footer';
 import { Header } from '../components/layout/Header';
 import { buttonClass } from '../components/ui/Button';
 import Page from '../layouts/Page.astro';
@@ -12,5 +13,6 @@ import Page from '../layouts/Page.astro';
       <p class="my-4 text-lg">There is nothing at this address.</p>
       <a class={buttonClass('primary')} href="/">Go to Beyblade Inventory</a>
     </main>
+    <Footer />
   </div>
 </Page>
