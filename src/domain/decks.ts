@@ -72,6 +72,15 @@ export const DEFAULT_FORMAT = FORMATS[0]!.id;
 /** An unknown format in an old or edited file is treated as the first one. */
 export const formatOf = (id?: unknown): Format => FORMATS.find((f) => f.id === id) ?? FORMATS[0]!;
 
+/** The Beyblades that can go in a deck of this format: built from its generation's systems. */
+export function topsFor(inv: Inventory, formatId?: unknown): Top[] {
+  const { families } = GENERATIONS[formatOf(formatId).generation];
+  return inv.tops.filter((t) => {
+    const system = findSystem(inv, t.sys);
+    return !!system && families.includes(system.fam);
+  });
+}
+
 /** The Beyblade ids of a deck in battle order, one per slot, '' where empty. */
 export function deckSlots(deck: Deck, size: number = formatOf(deck.format).size): string[] {
   const held = Array.isArray(deck.slots) ? deck.slots : [];

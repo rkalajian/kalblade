@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, api } from '../../src/client/api';
@@ -215,6 +215,16 @@ describe('lists and tools', () => {
 });
 
 describe('decks', () => {
+  it("lists only Beyblades from the format's generation", async () => {
+    file.tops.push({ id: 'old', name: 'Old Metal', sys: 'mf', slots: {} });
+    const user = await open('Decks');
+    await click(user, 'Add deck');
+    const slot = () => within(screen.getByLabelText('Slot 1')).getAllByRole('option').map((o) => o.textContent);
+    expect(slot()).toEqual(['Empty', expect.stringContaining('First'), expect.stringContaining('Second')]);
+    await user.selectOptions(screen.getByLabelText('Format'), 'metal3');
+    expect(slot()).toEqual(['Empty', expect.stringContaining('Old Metal')]);
+  });
+
   it('builds a deck and shows whether it is legal', async () => {
     const user = await open('Decks');
     await click(user, 'Add deck');
