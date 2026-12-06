@@ -4,6 +4,7 @@ import type { Filter } from '../domain/search';
 import { families } from '../domain/systems';
 import type { Commit, useInventory } from '../hooks/useInventory';
 import { TopList } from './beyblades/TopList';
+import { DeckList } from './decks/DeckList';
 import { Editor, type Editing } from './Editor';
 import { GearList } from './gear/GearList';
 import { FilterBar } from './layout/FilterBar';
@@ -48,7 +49,7 @@ export function Workspace({ repo, store, onCommit }: Props) {
         people={inventory.people}
         addLabel={TABS.find((t) => t.id === tab)!.add}
         canAdd={state === 'ready' && !saving}
-        sortable={tab !== 'systems' && tab !== 'people'}
+        sortable={tab !== 'systems' && tab !== 'people' && tab !== 'decks'}
         onBulk={tab === 'parts' ? () => setEditing({ tab, bulk: true }) : undefined}
         onChange={setFilter}
         onAdd={() => setEditing({ tab })}
@@ -59,6 +60,7 @@ export function Workspace({ repo, store, onCommit }: Props) {
         {state === 'ready' && (
           <>
             {tab === 'tops' && <TopList {...list} onEdit={(record) => setEditing({ tab, record })} />}
+            {tab === 'decks' && <DeckList {...list} onEdit={(record) => setEditing({ tab, record })} />}
             {tab === 'parts' && <PartList {...list} onEdit={(record) => setEditing({ tab, record })} />}
             {(tab === 'stadium' || tab === 'accessory') && (
               <GearList kind={tab} {...list} onEdit={(record) => setEditing({ tab, record })} />

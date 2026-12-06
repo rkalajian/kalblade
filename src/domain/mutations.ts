@@ -1,5 +1,6 @@
 import { NOT_APPLICABLE, type Inventory, type Part, type SystemSlot } from './schema';
 import { upsert } from './collections';
+import { deckSlots, formatOf } from './decks';
 import { spareCount, usedCount } from './math';
 import { settleOwners } from './ownership';
 import { ownedCount } from './people';
@@ -23,6 +24,7 @@ export type GearInput = Details & { id?: string; kind: 'stadium' | 'accessory'; 
 export type SystemInput = { id?: string; name: string; fam: string; slotsText: string };
 
 export type PersonInput = { id?: string; name: string };
+export type DeckInput = { id?: string; name: string; format: string; slots: string[] };
 
 export const NEW_PART = '__new';
 
@@ -209,8 +211,27 @@ export function deletePart(inv: Inventory, id: string): Result {
   if (usedCount(inv, id)) return failure('This part is in a Beyblade. Remove it from that Beyblade first.');
   return success({ ...inv, parts: without(inv.parts, id) });
 }
-/** Deleting a Beyblade takes it apart; its parts stay as spares. */
-export const deleteTop = (inv: Inventory, id: string): Result => success({ ...inv, tops: without(inv.tops, id) });
+export function saveDeck(inv: Inventory, input: DeckInput, newId: () => string): Result {
+  const name = input.name.trim();
+  if (!name) return failure('Enter a name.');
+  const existing = inv.decks.find((d) => d.id === input.id);
+  const format = formatOf(input.format);
+  const slots = Array.from({ length: format.size }, (_, i) => input.slots[i] ?? '');
+  // A Beyblade that has gone may stay where it already was, as with parts in a Beyblade.
+  const kept = new Set(existing ? deckSlots(existing) : []);
+  if (slots.some((id) => id && !kept.has(id) && !inv.tops.some((t) => t.id === id)))
+    return failure('Choose Beyblades from your collection.');
+  const record = { ...existing, id: existing?.id ?? newId(), name, format: format.id, slots };
+  return success({ ...inv, decks: upsert(inv.decks, record) });
+}
+
+export const deleteDeck = (inv: Inventory, id: string): Result => success({ ...inv, decks: without(inv.decks, id) });
+
+/** Deleting a Beyblade takes it apart; its parts stay as spares. Decks it was in get an empty slot. */
+export function deleteTop(inv: Inventory, id: string): Result {
+  const decks = inv.decks.map((d) => (deckSlots(d).includes(id) ? { ...d, slots: deckSlots(d).map((s) => (s === id ? '' : s)) } : d));
+  return success({ ...inv, tops: without(inv.tops, id), decks });
+}
 export const deleteGear = (inv: Inventory, id: string): Result => success({ ...inv, gear: without(inv.gear, id) });
 export function deleteSystem(inv: Inventory, id: string): Result {
   if (systemInUse(inv, id)) return failure('Beyblades use this system. Change or delete them first.');

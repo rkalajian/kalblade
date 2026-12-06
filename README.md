@@ -12,6 +12,7 @@ Live site: <https://kalblade.netlify.app>
 - Built-in part layouts for most generations, plus your own.
 - Owners for people sharing a collection.
 - Up to four photos per item.
+- Tournament decks of built Beyblades, checked against the WBO deck rules for Beyblade X, Burst and Metal Fight.
 - Estimated value and amount paid, with a link to eBay's sold listings.
 - Search, filters, sorting by name or value, CSV export, backup and restore.
 - Add many parts at once, and see value by generation.
@@ -30,6 +31,17 @@ type. A name already in Parts gains a copy.
 
 **Finding things.** Search covers names, parts, notes and who has an item on loan. Narrow by
 generation and by owner, and sort by name or by value (items with no value come last).
+
+**Decks.** On the Decks tab, name a deck and pick a built Beyblade for each of its three slots
+(3-on-3), one to three (counter battle) or five (5G, Burst and Metal Fight). It shows "Tournament legal" or
+lists the problems: an empty slot, the same Beyblade twice, a Beyblade from another generation or missing a
+required part, or a part used in more than one Beyblade. Some parts may repeat: Beyblade X basic lock chips
+(Valkyrie and Emperor may not; the two Lightning L-Drago blades cannot share a deck), Metal Fight Faces and
+Burst Level Chips. For Beyblade X it also flags the banned MN bit and Gravity with Eclipse. Parts are the same
+when they share a name. The rules are in `src/domain/decks.ts`, written from the WBO Beyblade X, Burst and Metal
+Fight rulebooks. Plastic and HMS, registered side decks and the rest of the rulebooks are not covered. A deck can
+be saved while illegal.
+Deleting a Beyblade empties its slot. Decks are in backups, not in the CSV.
 
 **Value.** Enter what you paid and an estimated value on each part, or on a whole Beyblade to
 replace the sum of its parts. "Check sold prices" opens eBay's sold listings for the item's name.

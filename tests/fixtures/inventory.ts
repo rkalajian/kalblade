@@ -13,6 +13,7 @@ export function sample(): Inventory {
     gear: [{ id: 'g1', name: 'Bowl', kind: 'stadium', qty: 2, value: 5 }],
     systems: [],
     people: [],
+    decks: [],
   };
 }
 

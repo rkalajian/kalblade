@@ -1,6 +1,7 @@
 import { toAmount, topSum } from './math';
 import { ownedBy, personName } from './people';
-import type { Gear, Inventory, Part, Person, System, Top } from './schema';
+import type { Deck, Gear, Inventory, Part, Person, System, Top } from './schema';
+import { deckSlots } from './decks';
 import { allSystems, findSystem } from './systems';
 import { toText } from './text';
 
@@ -62,6 +63,11 @@ export function filterSystems(inv: Inventory, { query, family }: Filter): System
     (s) => (!family || s.fam === family) && matches(query, s.name, ...s.slots.map((x) => x.n)),
   );
 }
+
+export const filterDecks = (inv: Inventory, { query }: Filter): Deck[] =>
+  inv.decks
+    .filter((d) => matches(query, d.name, ...deckSlots(d).map((id) => inv.tops.find((t) => t.id === id)?.name)))
+    .sort(byName);
 
 export const filterPeople = (inv: Inventory, { query }: Filter): Person[] =>
   inv.people.filter((p) => matches(query, p.name)).sort(byName);
