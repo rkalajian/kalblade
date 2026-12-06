@@ -24,7 +24,7 @@ A Netlify app for tracking Beyblades, parts, stadiums and accessories. Users sig
 
 ### Saving
 
-Mutations are pure functions returning `{ ok, inventory }` or `{ ok: false, error }`. `useInventory.commit` shows the result at once, PUTs the whole inventory with the file's blob `sha`, and rolls back on failure. A 409 reloads and asks the user to redo the change. One save runs at a time.
+Mutations are pure functions returning `{ ok, inventory }` or `{ ok: false, error }`. `useInventory.commit` shows the result at once, diffs it against the previous inventory (`domain/changes.ts`), PUTs only the changed records with the file's blob `sha`, and rolls back on failure. The server applies them to the latest file. If the file moved on, it fetches the version at `sha` and merges per record (`mergeChanges`), returning the merged inventory; it answers 409 only when a record this change touches was edited, or the result would dangle or overuse a part. A 409 reloads and asks the user to redo the change. One save runs at a time. The old body (`{ data }`, the whole inventory) is still accepted for pages opened before this change.
 
 ## Data model constraints
 

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../src/client/api';
 import App from '../../src/components/App';
+import { applyChanges } from '../../src/domain/changes';
 import type { Inventory } from '../../src/domain/schema';
 import { sample } from '../fixtures/inventory';
 
@@ -31,7 +32,7 @@ async function open() {
   await screen.findByRole('heading', { name: 'First' });
   return user;
 }
-const saved = () => vi.mocked(api.save).mock.calls.at(-1)![1].data;
+const saved = () => applyChanges(file, vi.mocked(api.save).mock.calls.at(-1)![1].changes);
 
 describe('people', () => {
   it('adds a person on the People tab', async () => {

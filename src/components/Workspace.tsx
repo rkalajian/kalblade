@@ -7,6 +7,7 @@ import { TopList } from './beyblades/TopList';
 import { Editor, type Editing } from './Editor';
 import { GearList } from './gear/GearList';
 import { FilterBar } from './layout/FilterBar';
+import { Breakdown } from './layout/Breakdown';
 import { Summary } from './layout/Summary';
 import { Tabs } from './layout/Tabs';
 import { PartList } from './parts/PartList';
@@ -39,6 +40,7 @@ export function Workspace({ repo, store, onCommit }: Props) {
   return (
     <RepoContext value={repo}>
       <Summary inventory={inventory} owner={active.owner} />
+      {state === 'ready' && <Breakdown inventory={inventory} owner={active.owner} />}
       <Tabs active={tab} onChange={setTab} />
       <FilterBar
         filter={active}
@@ -46,6 +48,8 @@ export function Workspace({ repo, store, onCommit }: Props) {
         people={inventory.people}
         addLabel={TABS.find((t) => t.id === tab)!.add}
         canAdd={state === 'ready' && !saving}
+        sortable={tab !== 'systems' && tab !== 'people'}
+        onBulk={tab === 'parts' ? () => setEditing({ tab, bulk: true }) : undefined}
         onChange={setFilter}
         onAdd={() => setEditing({ tab })}
       />

@@ -1,4 +1,4 @@
-import type { Inventory } from '../domain/schema';
+import type { Changes } from '../domain/changes';
 
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) {
@@ -8,7 +8,9 @@ export class ApiError extends Error {
 
 export type User = { login: string; installUrl: string };
 export type Repo = { name: string };
-export type SaveBody = { data: Inventory; sha: string | null; message: string };
+/** Only the records that changed. `data` comes back when others had saved first and their edits were merged in. */
+export type SaveBody = { changes: Changes; sha: string | null; message: string };
+export type Saved = { sha: string; data?: unknown };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
@@ -34,7 +36,7 @@ export const api = {
   repos: async () => (await request<{ repos: Repo[] }>('/api/repos')).repos,
   load: (repo: string) => request<{ data: unknown; sha: string | null }>(dataPath(repo)),
   save: (repo: string, body: SaveBody) =>
-    request<{ sha: string }>(dataPath(repo), {
+    request<Saved>(dataPath(repo), {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

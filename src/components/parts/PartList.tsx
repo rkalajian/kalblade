@@ -3,6 +3,7 @@ import { personName } from '../../domain/people';
 import type { Inventory, Part } from '../../domain/schema';
 import { filterParts, type Filter } from '../../domain/search';
 import { familyName } from '../../domain/systems';
+import { toText } from '../../domain/text';
 import { Card, EditFooter } from '../ui/Card';
 import { CardGrid } from '../ui/CardGrid';
 
@@ -22,7 +23,7 @@ export function PartList({ inventory, filter, onEdit }: Props) {
           record={part}
           key={part.id}
           title={part.name}
-          meta={[part.ownerId && `Owner: ${personName(inventory, part.ownerId)}`, familyName(part.fam), part.slot, part.color, part.brand, part.condition]}
+          meta={[part.ownerId && `Owner: ${personName(inventory, part.ownerId)}`, familyName(part.fam), part.slot, part.color, part.brand, part.condition, !!part.loanedTo && `Loaned to ${toText(part.loanedTo)}`]}
           notes={part.notes}
           footer={<EditFooter label={`Value each ${formatMoney(part.value)}`} name={part.name} onEdit={() => onEdit(part)} />}
         >

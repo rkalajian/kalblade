@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../client/api';
+import { diffInventory, isEmpty } from '../domain/changes';
 import type { Result } from '../domain/mutations';
 import { settleOwners } from '../domain/ownership';
 import { emptyInventory, parseInventory, type Inventory } from '../domain/schema';
@@ -78,13 +79,19 @@ export function useInventory(repo: string, onUnauthorized: () => void) {
     const result = change(before.inventory);
     if (!result.ok) return result.error;
 
+    const changes = diffInventory(before.inventory, result.inventory);
+    if (isEmpty(changes)) return '';
+
     busy.current = true;
     setSaving(true);
     const mine = generation.current;
     show({ ...before, inventory: result.inventory, message: '' });
     try {
-      const { sha } = await api.save(repo, { data: result.inventory, sha: before.sha, message });
-      if (mine === generation.current) show({ ...before, inventory: result.inventory, sha, message: '' });
+      const { sha, data } = await api.save(repo, { changes, sha: before.sha, message });
+      if (mine === generation.current) {
+        // With `data` the file had moved on and the server merged this change into the latest copy.
+        show(data ? loaded(repo, data, sha) : { ...before, inventory: result.inventory, sha, message: '' });
+      }
       return '';
     } catch (error) {
       if (mine === generation.current) show(before);

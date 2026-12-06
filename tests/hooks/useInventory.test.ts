@@ -7,9 +7,10 @@ import type { Inventory } from '../../src/domain/schema';
 import { useInventory } from '../../src/hooks/useInventory';
 import { sample } from '../fixtures/inventory';
 
-const addPart = (inv: Inventory): Result => savePart(inv, {
-  name: 'New', fam: 'X', slot: 'Bit', color: '', qty: 1, brand: '', condition: '', paid: null, value: null, notes: '', ownerId: '',
-}, () => 'new');
+const partNamed = (name: string, id: string) => (inv: Inventory): Result => savePart(inv, {
+  name, fam: 'X', slot: 'Bit', color: '', qty: 1, brand: '', condition: '', paid: null, value: null, notes: '', ownerId: '',
+}, () => id);
+const addPart = partNamed('New', 'new');
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -43,8 +44,33 @@ describe('useInventory', () => {
     expect(ids(result.current.inventory)).toContain('new');
     expect(result.current.saving).toBe(true);
     await act(async () => { pending.resolve({ sha: 'b' }); expect(await done).toBe(''); });
-    await act(() => result.current.commit(addPart, 'again'));
+    await act(() => result.current.commit(partNamed('Other', 'other'), 'again'));
     expect(save.mock.calls.map(([, body]) => body.sha)).toEqual(['a', 'b']);
+  });
+
+  it('sends only the changed records', async () => {
+    const { result } = await ready();
+    await act(() => result.current.commit(addPart, 'Save: New'));
+    expect(save.mock.calls[0]![1].changes).toEqual({
+      parts: { put: [expect.objectContaining({ id: 'new', name: 'New' })], remove: [] },
+    });
+  });
+
+  it('does not save a change that changes nothing', async () => {
+    const { result } = await ready();
+    await act(() => result.current.commit((inv) => ({ ok: true, inventory: inv }), 'same'));
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('shows the merged copy when the server merged in other edits', async () => {
+    const theirs = sample();
+    theirs.gear.push({ id: 'g2', name: 'Their stadium', kind: 'stadium', qty: 1 });
+    save.mockResolvedValueOnce({ sha: 'c', data: { ...theirs, parts: [...theirs.parts, { id: 'new', name: 'New', fam: 'X', slot: 'Bit', qty: 1 }] } });
+    const { result } = await ready();
+    await act(() => result.current.commit(addPart, 'Save: New'));
+    expect(result.current.inventory.gear.map((g) => g.id)).toEqual(['g1', 'g2']);
+    await act(() => result.current.commit(partNamed('Other', 'other'), 'again'));
+    expect(save.mock.calls[1]![1].sha).toBe('c');
   });
 
   it('rolls back when the save is refused', async () => {

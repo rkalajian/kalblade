@@ -8,9 +8,15 @@ import { Options } from './Options';
 
 /* The fields every owned item shares. */
 
-export type DetailsDraft = { brand: string; condition: string; paid: string; value: string; notes: string; ownerId: string };
+export type DetailsDraft = {
+  brand: string; condition: string; paid: string; value: string; notes: string; ownerId: string;
+  acquired: string; source: string; loanedTo: string;
+};
 
-type Stored = { brand?: string; condition?: string; paid?: unknown; value?: unknown; notes?: string; ownerId?: string };
+type Stored = {
+  brand?: string; condition?: string; paid?: unknown; value?: unknown; notes?: string; ownerId?: string;
+  acquired?: unknown; source?: unknown; loanedTo?: unknown;
+};
 
 /** A new record starts with `defaultOwner`; a stored one keeps its own, or none. */
 export const detailsDraft = (record?: Stored, defaultOwner = ''): DetailsDraft => ({
@@ -20,6 +26,9 @@ export const detailsDraft = (record?: Stored, defaultOwner = ''): DetailsDraft =
   paid: String(record?.paid ?? ''),
   value: String(record?.value ?? ''),
   notes: toText(record?.notes),
+  acquired: toText(record?.acquired),
+  source: toText(record?.source),
+  loanedTo: toText(record?.loanedTo),
 });
 
 export const toDetails = (d: DetailsDraft): Details => ({
@@ -29,6 +38,9 @@ export const toDetails = (d: DetailsDraft): Details => ({
   value: toAmount(d.value),
   notes: d.notes,
   ownerId: d.ownerId,
+  acquired: d.acquired,
+  source: d.source,
+  loanedTo: d.loanedTo,
 });
 
 type Binding = { value: string; onChange: (event: { target: { value: string } }) => void };
@@ -53,6 +65,9 @@ export function DetailsFields({ bind, suffix, people }: Props) {
       </Field>
       <Field label={`Paid${suffix} ($)`}><input {...money} {...bind('paid')} /></Field>
       <Field label={`Estimated value${suffix} ($)`}><input {...money} {...bind('value')} /></Field>
+      <Field label="Date bought"><input type="date" {...bind('acquired')} /></Field>
+      <Field label="Bought from"><input {...bind('source')} /></Field>
+      <Field label="Loaned to"><input {...bind('loanedTo')} /></Field>
       <Field label="Notes" wide><textarea rows={2} {...bind('notes')} /></Field>
     </>
   );

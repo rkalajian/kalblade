@@ -13,7 +13,9 @@ Live site: <https://kalblade.netlify.app>
 - Owners for people sharing a collection.
 - Up to four photos per item.
 - Estimated value and amount paid, with a link to eBay's sold listings.
-- Search, filters, CSV export, backup and restore.
+- Search, filters, sorting by name or value, CSV export, backup and restore.
+- Add many parts at once, and see value by generation.
+- Date bought, where from and who has an item on loan.
 
 ## Using it
 The site has a [How to Use page](https://kalblade.netlify.app/how-to) (`src/pages/how-to.astro`).
@@ -107,8 +109,10 @@ Redeploy after setting them.
 4. Pick the repository from the list.
 
 ## Behavior to know about
-- If the file changes on GitHub while you have the page open, your save is refused and the
-  latest copy is loaded. Make the change again.
+- Only the item you edit is sent. If the file changed on GitHub in the meantime, your change is
+  merged into the latest copy, unless that same item was changed too (or the result would not add up, for
+  example a part used more often than you own it). Then your save is refused, the latest copy is loaded
+  and you make the change again.
 - Files are written to the repository's default branch. Branch protection that blocks direct
   commits will block saving.
 - Netlify limits the size of a request to a function. Check the current limit in Netlify's docs
