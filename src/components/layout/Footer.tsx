@@ -4,7 +4,7 @@ export function Footer() {
     <footer className="mt-16 flex flex-wrap items-start justify-between gap-x-8 gap-y-3 border-t border-line pt-4 text-sm text-muted">
       <div className="max-w-xl">
         <p>
-          <b className="font-display text-ink">Beyblade Inventory</b>
+          <b className="font-display text-ink">Kalblade</b>
           {' '}keeps your collection in a private GitHub repository that you choose.
         </p>
         <p className="mt-1">An unofficial fan tool, not affiliated with the makers of Beyblade.</p>

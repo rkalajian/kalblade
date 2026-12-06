@@ -27,6 +27,7 @@ describe('App', () => {
     vi.spyOn(api, 'me').mockRejectedValue(new ApiError(401, 'Not signed in.'));
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Get started' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Tournament decks' })).toBeTruthy();
     expect(within(screen.getByRole('banner')).getByRole('link', { name: 'How to use' }).getAttribute('href')).toBe('/how-to/');
   });
   it('links to the guide when signed in', async () => {
