@@ -12,7 +12,7 @@ Live site: <https://kalblade.netlify.app>
 - Built-in part layouts for most generations, plus your own.
 - Owners for people sharing a collection.
 - Up to four photos per item.
-- Tournament decks of built Beyblades, checked against the WBO deck rules for Beyblade X, Burst and Metal Fight.
+- Tournament decks of built Beyblades, checked against the WBO deck rules for Beyblade X, Burst, Metal Fight, Plastic and HMS.
 - Estimated value and amount paid, with a link to eBay's sold listings.
 - Search, filters, sorting by name or value, CSV export, backup and restore.
 - Add many parts at once, and see value by generation.
@@ -33,7 +33,7 @@ type. A name already in Parts gains a copy.
 generation and by owner, and sort by name or by value (items with no value come last).
 
 **Decks.** On the Decks tab, name a deck, choose a format and pick a built Beyblade for each slot, in battle
-order. Formats are 3-on-3 and counter battle (one to three Beyblades) for Beyblade X, Burst and Metal Fight,
+order. Formats are 3-on-3 and counter battle (one to three Beyblades) for Beyblade X, Burst, Metal Fight, Plastic and HMS,
 plus 5G (five) for Burst and Metal Fight. Each slot lists only your Beyblades from the format's generation, so
 choose the format first. The deck shows "Tournament legal" or lists the problems: an empty slot, the same
 Beyblade twice, a Beyblade from another generation or missing a required part, or a part used in more than one
@@ -42,8 +42,7 @@ Beyblade. A deck can be saved while it is illegal.
 Some parts may repeat: Beyblade X basic lock chips (Valkyrie and Emperor may not, and the two Lightning L-Drago
 blades cannot share a deck), Metal Fight Faces and Burst Level Chips. For Beyblade X the check also flags the
 banned MN bit and Gravity with Eclipse. Parts count as the same when they share a name, so give re-releases the
-same name. The rules are in `src/domain/decks.ts`, written from the WBO Beyblade X, Burst and Metal Fight
-rulebooks. Plastic and HMS, registered side decks and the rest of the rulebooks are not covered. Deleting a
+same name. The rules are in `src/domain/decks.ts`, written from the WBO rulebooks. Plastic and HMS use the Alternate Deck Construction rule (Plastic: no shared Attack Ring or Blade Base; HMS: no shared Running Core). Registered side decks, Plastic Sub Attack Rings and tip mode changes, and the rest of the rulebooks are not covered. Deleting a
 Beyblade leaves an empty slot in its decks. Decks are in backups, not in the CSV.
 
 **Value.** Enter what you paid and an estimated value on each part, or on a whole Beyblade to

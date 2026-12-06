@@ -189,6 +189,54 @@ describe('Burst rules', () => {
   });
 });
 
+describe('Plastic and HMS rules (alternate deck construction)', () => {
+  function legacy(sys: string, fam: string, slots: string[]): Inventory {
+    const inv = sample();
+    inv.parts = [];
+    inv.tops = ['p', 'q', 'r'].map((t, i) => {
+      const built: Record<string, string> = {};
+      slots.forEach((slot) => {
+        const pid = `${t}-${slot}`;
+        inv.parts.push({ id: pid, name: `${slot} ${t}`, fam, slot, qty: 1 });
+        built[slot] = pid;
+      });
+      return { id: t, name: `Bey ${i + 1}`, sys, slots: built };
+    });
+    return inv;
+  }
+  const plastic = ['Bit Chip', 'Attack Ring', 'Weight Disk', 'Spin Gear', 'Blade Base'];
+  const plasticDeck = { id: 'k', name: 'Deck', format: 'plastic3', slots: ['p', 'q', 'r'] };
+  const hmsDeck = { id: 'k', name: 'Deck', format: 'hms3', slots: ['p', 'q', 'r'] };
+
+  it('lets Plastic combinations share everything but the Attack Ring and Tip', () => {
+    const inv = legacy('pl', 'Plastic', plastic);
+    const wd = inv.parts.filter((p) => p.slot === 'Weight Disk');
+    wd.forEach((p) => (p.name = 'Same Disk'));
+    inv.parts.filter((p) => p.slot === 'Spin Gear').forEach((p) => (p.name = 'Same SG'));
+    expect(checkDeck(inv, plasticDeck)).toEqual([]);
+  });
+  it('rejects a shared Plastic Attack Ring or Blade Base', () => {
+    const inv = legacy('pl', 'Plastic', plastic);
+    inv.parts.filter((p) => p.slot === 'Attack Ring').forEach((p) => (p.name = 'Bound'));
+    inv.parts.filter((p) => p.slot === 'Blade Base').forEach((p) => (p.name = 'Wide'));
+    expect(checkDeck(inv, plasticDeck)).toEqual(['Bound (Attack Ring) is used in slots 1, 2 and 3.', 'Wide (Blade Base) is used in slots 1, 2 and 3.']);
+  });
+  it('rejects a shared HMS Running Core but not other parts', () => {
+    const inv = legacy('hms', 'HMS', ['Bit Protector', 'Attack Ring', 'Running Core']);
+    inv.parts.filter((p) => p.slot === 'Attack Ring').forEach((p) => (p.name = 'Same Ring'));
+    expect(checkDeck(inv, hmsDeck)).toEqual([]);
+    inv.parts.filter((p) => p.slot === 'Running Core').forEach((p) => (p.name = 'Core'));
+    expect(checkDeck(inv, hmsDeck)).toEqual(['Core (Running Core) is used in slots 1, 2 and 3.']);
+  });
+  it('rejects Beyblades from other generations', () => {
+    expect(checkDeck(collection(), { ...plasticDeck, slots: ['a', 'b', 'c'] }).some((m) => m.includes('is not a Plastic Beyblade'))).toBe(true);
+  });
+  it('offers counter battles but not 5G', () => {
+    expect(formatOf('plastic-counter').partial).toBe(true);
+    expect(formatOf('hms-5g').id).toBe('wbo3');
+  });
+});
+
 describe('deckSlots', () => {
   it('always gives one entry per slot, whatever the file holds', () => {
     expect(deckSlots({ id: 'x', name: 'x' })).toEqual(['', '', '']);

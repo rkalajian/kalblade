@@ -2,8 +2,9 @@ import { NOT_APPLICABLE, type Deck, type Inventory, type Part, type Top } from '
 import { findSystem } from './systems';
 
 /*
- * Tournament decks, following the WBO rulebooks for Beyblade X, Burst and Metal Fight
- * (worldbeyblade.org/resources/). Plastic and HMS are not covered: their deck rules are in separate guides.
+ * Tournament decks, following the WBO rulebooks for Beyblade X, Burst, Metal Fight, Plastic and HMS
+ * (worldbeyblade.org/resources/). Plastic and HMS use the Optional Rules Guide's Alternate Deck Construction rule,
+ * which their rulebook points to; other generations allow no repeated part.
  * The rules are kept here, in one place, so they are easy to change when a rulebook is.
  */
 
@@ -29,7 +30,7 @@ const partIn = (inv: Inventory, top: Top, slot: string): Part | undefined => {
 };
 const named = (part: Part | undefined, word: string) => !!part && part.name.toLowerCase().includes(word);
 
-const GENERATIONS: Record<'X' | 'Metal' | 'Burst', Generation> = {
+const GENERATIONS: Record<'X' | 'Metal' | 'Burst' | 'Plastic' | 'HMS', Generation> = {
   X: {
     name: 'Beyblade X',
     families: ['X'],
@@ -53,6 +54,10 @@ const GENERATIONS: Record<'X' | 'Metal' | 'Burst', Generation> = {
   Metal: { name: 'Metal Fight', families: ['Metal'], repeat: (part) => (part.slot === 'Face Bolt' ? null : plain(part)) },
   // Level Chips may be repeated. Frames and other attachments may not.
   Burst: { name: 'Burst', families: ['Burst', 'BurstPro'], repeat: (part) => (part.slot === 'Level Chip' ? null : plain(part)) },
+  // Alternate Deck Construction (Plastics): only the Attack Ring and the Tip may not be shared. The Tip is the Blade Base here.
+  Plastic: { name: 'Plastic', families: ['Plastic'], repeat: (part) => (part.slot === 'Attack Ring' || part.slot === 'Blade Base' ? plain(part) : null) },
+  // Alternate Deck Construction (HMS): only the Running Core may not be shared.
+  HMS: { name: 'HMS', families: ['HMS'], repeat: (part) => (part.slot === 'Running Core' ? plain(part) : null) },
 };
 
 type Format = { id: string; name: string; size: number; generation: keyof typeof GENERATIONS; /** Counter battles allow fewer than `size`. */ partial: boolean };
@@ -66,6 +71,8 @@ export const FORMATS: readonly Format[] = [
   ...formats('X', 'wbo', 'Beyblade X', false),
   ...formats('Burst', 'burst', 'Burst', true),
   ...formats('Metal', 'metal', 'Metal Fight', true),
+  ...formats('Plastic', 'plastic', 'Plastic', false),
+  ...formats('HMS', 'hms', 'HMS', false),
 ];
 export const DEFAULT_FORMAT = FORMATS[0]!.id;
 
